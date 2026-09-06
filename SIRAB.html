@@ -1198,7 +1198,7 @@ function loadSettingsForm() {
   document.getElementById('setAlamat').value = DB.settings.alamat || '';
   document.getElementById('setEmail').value = DB.settings.email || '';
   document.getElementById('setWebsite').value = DB.settings.website || '';
-  document.getElementById('setBengkel').value = DB.settings.bengkel || '';
+  // Baris setBengkel dihapus karena tidak ada di HTML
   document.getElementById('setTahun').value = DB.settings.tahun || '';
   document.getElementById('setPPN').value = DB.settings.ppn || 0;
   document.getElementById('setKakorli').value = DB.settings.kakorli || '';
@@ -1208,6 +1208,7 @@ function loadSettingsForm() {
   updateLogoPreview('kiri');
   updateLogoPreview('kanan');
 }
+
 function saveSettings() {
   DB.settings.provinsi = document.getElementById('setProvinsi').value;
   DB.settings.dinas = document.getElementById('setDinas').value;
@@ -1215,14 +1216,16 @@ function saveSettings() {
   DB.settings.alamat = document.getElementById('setAlamat').value;
   DB.settings.email = document.getElementById('setEmail').value;
   DB.settings.website = document.getElementById('setWebsite').value;
-  DB.settings.bengkel = document.getElementById('setBengkel').value;
+  // Baris setBengkel dihapus karena tidak ada di HTML
   DB.settings.tahun = document.getElementById('setTahun').value;
   DB.settings.ppn = parseFloat(document.getElementById('setPPN').value) || 0;
   DB.settings.kakorli = document.getElementById('setKakorli').value;
   DB.settings.nipKakorli = document.getElementById('setNIPKakorli').value;
   DB.settings.kepala = document.getElementById('setKepala').value;
   DB.settings.nip = document.getElementById('setNIP').value;
-  saveDB(); updateHeader();
+  
+  saveDB(); 
+  updateHeader();
   toast('Pengaturan berhasil disimpan!', 'success');
 }
 function updateHeader() {
