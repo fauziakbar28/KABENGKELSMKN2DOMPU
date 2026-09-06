@@ -28,7 +28,7 @@
   .modal { display:none; position:fixed; inset:0; z-index:100; align-items:center; justify-content:center; padding:1rem; }
   .modal.show { display:flex; animation: fadeIn 0.2s; }
   .modal-backdrop { position:absolute; inset:0; background:rgba(15,23,42,0.6); backdrop-filter:blur(8px); }
-  .modal-content { position:relative; animation: slideIn 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+  .modal-content { position:relative; animation: slideIn 0.3s cubic-bezier(0.34,1.56,0.64,1); max-height: 90vh; overflow-y: auto; }
   .btn { transition: all 0.2s; position: relative; overflow: hidden; }
   .btn:active { transform: scale(0.97); }
   .btn-primary { background: linear-gradient(135deg, #0891b2, #059669); box-shadow: 0 4px 15px rgba(8,145,178,0.4); color:white; }
@@ -62,9 +62,6 @@
   @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
   .empty-state { padding: 60px 20px; text-align: center; }
   .empty-state-icon { font-size: 80px; margin-bottom: 16px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1)); }
-  .custom-check { appearance:none; width:20px; height:20px; border:2px solid #cbd5e1; border-radius:6px; cursor:pointer; position:relative; transition:all 0.2s; flex-shrink:0; }
-  .custom-check:checked { background: linear-gradient(135deg, #0891b2, #059669); border-color: #0891b2; }
-  .custom-check:checked::after { content:'✓'; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); color:white; font-size:13px; font-weight:bold; }
   .stock-low { animation: pulse 2s infinite; }
   @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(244,63,94,0.4); } 50% { box-shadow: 0 0 0 8px rgba(244,63,94,0); } }
   .kop-surat { border-bottom: 4px double #000; padding-bottom: 10px; margin-bottom: 20px; }
@@ -84,42 +81,10 @@
   .image-upload-area { border: 2px dashed #0891b2; border-radius: 8px; padding: 16px; text-align: center; background: #f0f9ff; transition: all 0.3s; }
   .image-upload-area:hover { border-color: #059669; background: #ecfdf5; }
 
-  /* 🆕 FITUR LIGHTBOX (PERBESAR GAMBAR) */
-  .lightbox {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.9);
-    z-index: 9999;
-    align-items: center;
-    justify-content: center;
-    cursor: zoom-out;
-    backdrop-filter: blur(5px);
-  }
+  .lightbox { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9); z-index: 9999; align-items: center; justify-content: center; cursor: zoom-out; backdrop-filter: blur(5px); }
   .lightbox.show { display: flex; animation: fadeIn 0.2s; }
-  .lightbox img {
-    max-width: 90vw;
-    max-height: 90vh;
-    object-fit: contain;
-    border-radius: 8px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-  }
-  .lightbox-close {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    color: white;
-    font-size: 40px;
-    cursor: pointer;
-    background: rgba(255,255,255,0.2);
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: 0.2s;
-  }
+  .lightbox img { max-width: 90vw; max-height: 90vh; object-fit: contain; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  .lightbox-close { position: absolute; top: 20px; right: 20px; color: white; font-size: 40px; cursor: pointer; background: rgba(255,255,255,0.2); width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
   .lightbox-close:hover { background: rgba(255,255,255,0.4); }
   .clickable-thumbnail { cursor: zoom-in; transition: transform 0.2s, box-shadow 0.2s; }
   .clickable-thumbnail:hover { transform: scale(1.1); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
@@ -436,7 +401,7 @@
 
     <div class="bg-white rounded-2xl shadow-lg p-6 card-hover lg:col-span-2">
       <div class="flex items-center gap-3 mb-5 pb-4 border-b">
-        <div class="w-12 h-12 rounded-xl gradient-orange flex items-center justify-center text-2xl text-white">💾</div>
+        <div class="w-12 h-12 rounded-xl gradient-amber flex items-center justify-center text-2xl text-white">💾</div>
         <div><h3 class="font-bold text-gray-800 text-lg">Backup & Restore</h3><p class="text-xs text-gray-500">Amankan data inventaris Anda</p></div>
       </div>
       <div class="grid md:grid-cols-3 gap-3">
@@ -455,6 +420,162 @@
     <span>© 2026</span> <span class="font-bold text-gray-700">SMKN 2 Dompu</span> <span>• SIBENG v2.2</span>
   </div>
 </footer>
+
+<!-- ==================== MODAL-MODAL (DITAMBAHKAN) ==================== -->
+
+<!-- Modal Kategori -->
+<div id="modalKategori" class="modal">
+  <div class="modal-backdrop" onclick="closeModal('modalKategori')"></div>
+  <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 relative">
+    <h3 id="judulKategori" class="text-xl font-bold mb-4">Tambah Kategori</h3>
+    <input type="hidden" id="kategoriId">
+    <div class="space-y-4">
+      <div><label class="text-xs font-semibold text-gray-600">Nama Kategori</label><input type="text" id="kategoriNama" class="input-field w-full rounded-lg px-3 py-2 text-sm" placeholder="Contoh: Alat Tangan"></div>
+      <div><label class="text-xs font-semibold text-gray-600">Ikon (Emoji)</label><input type="text" id="kategoriIkon" class="input-field w-full rounded-lg px-3 py-2 text-sm" placeholder="Contoh: 🔧"></div>
+      <div><label class="text-xs font-semibold text-gray-600">Deskripsi</label><textarea id="kategoriDesk" class="input-field w-full rounded-lg px-3 py-2 text-sm" rows="2" placeholder="Keterangan singkat"></textarea></div>
+    </div>
+    <div class="flex justify-end gap-2 mt-6">
+      <button onclick="closeModal('modalKategori')" class="btn bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-xl font-semibold">Batal</button>
+      <button onclick="saveKategori()" class="btn btn-primary px-6 py-2 rounded-xl font-semibold">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Lokasi -->
+<div id="modalLokasi" class="modal">
+  <div class="modal-backdrop" onclick="closeModal('modalLokasi')"></div>
+  <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 relative">
+    <h3 id="judulLokasi" class="text-xl font-bold mb-4">Tambah Lokasi</h3>
+    <input type="hidden" id="lokasiId">
+    <div class="space-y-4">
+      <div><label class="text-xs font-semibold text-gray-600">Nama Lokasi</label><input type="text" id="lokasiNama" class="input-field w-full rounded-lg px-3 py-2 text-sm" placeholder="Contoh: Bengkel TKR"></div>
+      <div><label class="text-xs font-semibold text-gray-600">Keterangan</label><textarea id="lokasiKet" class="input-field w-full rounded-lg px-3 py-2 text-sm" rows="2" placeholder="Contoh: Rak sebelah kiri"></textarea></div>
+    </div>
+    <div class="flex justify-end gap-2 mt-6">
+      <button onclick="closeModal('modalLokasi')" class="btn bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-xl font-semibold">Batal</button>
+      <button onclick="saveLokasi()" class="btn btn-success px-6 py-2 rounded-xl font-semibold">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Item (Inventaris) -->
+<div id="modalItem" class="modal">
+  <div class="modal-backdrop" onclick="closeModal('modalItem')"></div>
+  <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-3xl p-6 relative">
+    <h3 id="judulItem" class="text-xl font-bold mb-4">Tambah Barang</h3>
+    <input type="hidden" id="itemId">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <div><label class="text-xs font-semibold text-gray-600">Kode Barang *</label><input type="text" id="itemKode" class="input-field w-full rounded-lg px-3 py-2 text-sm" placeholder="ALT-001"></div>
+      <div><label class="text-xs font-semibold text-gray-600">Nama Barang *</label><input type="text" id="itemNama" class="input-field w-full rounded-lg px-3 py-2 text-sm" placeholder="Kunci Ring 10mm"></div>
+      <div><label class="text-xs font-semibold text-gray-600">Kategori *</label><select id="itemKategori" class="input-field w-full rounded-lg px-3 py-2 text-sm"></select></div>
+      <div><label class="text-xs font-semibold text-gray-600">Lokasi *</label><select id="itemLokasi" class="input-field w-full rounded-lg px-3 py-2 text-sm"></select></div>
+      <div><label class="text-xs font-semibold text-gray-600">Merek</label><input type="text" id="itemMerek" class="input-field w-full rounded-lg px-3 py-2 text-sm" placeholder="Tekiro"></div>
+      <div><label class="text-xs font-semibold text-gray-600">Tipe</label><input type="text" id="itemTipe" class="input-field w-full rounded-lg px-3 py-2 text-sm" placeholder="TR-410"></div>
+      <div><label class="text-xs font-semibold text-gray-600">Tahun Perolehan</label><input type="number" id="itemTahun" class="input-field w-full rounded-lg px-3 py-2 text-sm" placeholder="2024"></div>
+      <div><label class="text-xs font-semibold text-gray-600">Asal Perolehan</label>
+        <select id="itemAsal" class="input-field w-full rounded-lg px-3 py-2 text-sm">
+          <option value="Beli">Beli</option><option value="Hibah">Hibah</option><option value="Bantuan">Bantuan</option><option value="Lainnya">Lainnya</option>
+        </select>
+      </div>
+      <div><label class="text-xs font-semibold text-gray-600">Jumlah *</label><input type="number" id="itemJumlah" class="input-field w-full rounded-lg px-3 py-2 text-sm" value="1"></div>
+      <div><label class="text-xs font-semibold text-gray-600">Satuan *</label><input type="text" id="itemSatuan" class="input-field w-full rounded-lg px-3 py-2 text-sm" placeholder="Unit/Pcs/Liter"></div>
+      <div><label class="text-xs font-semibold text-gray-600">Jumlah Rusak</label><input type="number" id="itemRusak" class="input-field w-full rounded-lg px-3 py-2 text-sm" value="0"></div>
+      <div><label class="text-xs font-semibold text-gray-600">Stok Minimum</label><input type="number" id="itemMinStok" class="input-field w-full rounded-lg px-3 py-2 text-sm" value="0"></div>
+      <div><label class="text-xs font-semibold text-gray-600">Harga Perolehan (Rp)</label><input type="number" id="itemHarga" class="input-field w-full rounded-lg px-3 py-2 text-sm" value="0"></div>
+      <div><label class="text-xs font-semibold text-gray-600">Kondisi</label>
+        <select id="itemKondisi" class="input-field w-full rounded-lg px-3 py-2 text-sm">
+          <option value="Baik">Baik</option><option value="Rusak Ringan">Rusak Ringan</option><option value="Rusak Berat">Rusak Berat</option>
+        </select>
+      </div>
+      <div><label class="text-xs font-semibold text-gray-600">Status</label>
+        <select id="itemStatus" class="input-field w-full rounded-lg px-3 py-2 text-sm">
+          <option value="Aktif">Aktif</option><option value="Dipinjam">Dipinjam</option><option value="Rusak">Rusak</option><option value="Dihapuskan">Dihapuskan</option>
+        </select>
+      </div>
+      <div class="md:col-span-2"><label class="text-xs font-semibold text-gray-600">Keterangan</label><textarea id="itemKet" class="input-field w-full rounded-lg px-3 py-2 text-sm" rows="2"></textarea></div>
+    </div>
+    <div class="mb-4">
+      <label class="text-xs font-semibold text-gray-600 mb-2 block">Foto Barang</label>
+      <div id="itemImagePreview">
+        <div class="image-upload-area">
+          <div class="text-3xl mb-2">📸</div>
+          <div class="text-sm text-gray-600 mb-2">Belum ada gambar</div>
+          <label class="btn btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer inline-block">📤 Upload Gambar<input type="file" accept="image/*" onchange="uploadItemImage(event)" class="hidden"></label>
+          <div class="text-xs text-gray-500 mt-2">Otomatis dikompres agar ringan di HP</div>
+        </div>
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 mt-6 pt-4 border-t">
+      <button onclick="closeModal('modalItem')" class="btn bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-xl font-semibold">Batal</button>
+      <button onclick="saveItem()" class="btn btn-primary px-6 py-2 rounded-xl font-semibold">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Pergerakan -->
+<div id="modalPergerakan" class="modal">
+  <div class="modal-backdrop" onclick="closeModal('modalPergerakan')"></div>
+  <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 relative">
+    <h3 class="text-xl font-bold mb-4">Catat Pergerakan</h3>
+    <div class="space-y-4">
+      <div><label class="text-xs font-semibold text-gray-600">Barang *</label><select id="movItem" class="input-field w-full rounded-lg px-3 py-2 text-sm"></select></div>
+      <div><label class="text-xs font-semibold text-gray-600">Jenis Pergerakan *</label>
+        <select id="movJenis" class="input-field w-full rounded-lg px-3 py-2 text-sm">
+          <option value="masuk">📥 Barang Masuk</option>
+          <option value="keluar">📤 Barang Keluar</option>
+          <option value="rusak">⚠️ Menjadi Rusak</option>
+          <option value="perbaikan">🔧 Diperbaiki (Menjadi Baik)</option>
+          <option value="penyesuaian">📊 Penyesuaian Stok</option>
+        </select>
+      </div>
+      <div><label class="text-xs font-semibold text-gray-600">Jumlah *</label><input type="number" id="movJumlah" class="input-field w-full rounded-lg px-3 py-2 text-sm" value="1"></div>
+      <div><label class="text-xs font-semibold text-gray-600">Tanggal *</label><input type="date" id="movTanggal" class="input-field w-full rounded-lg px-3 py-2 text-sm"></div>
+      <div><label class="text-xs font-semibold text-gray-600">Oleh / Petugas</label><input type="text" id="movOleh" class="input-field w-full rounded-lg px-3 py-2 text-sm" placeholder="Nama petugas"></div>
+      <div><label class="text-xs font-semibold text-gray-600">Keterangan</label><textarea id="movKet" class="input-field w-full rounded-lg px-3 py-2 text-sm" rows="2" placeholder="Alasan pergerakan"></textarea></div>
+    </div>
+    <div class="flex justify-end gap-2 mt-6">
+      <button onclick="closeModal('modalPergerakan')" class="btn bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-xl font-semibold">Batal</button>
+      <button onclick="savePergerakan()" class="btn btn-primary px-6 py-2 rounded-xl font-semibold">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Peminjaman -->
+<div id="modalPeminjaman" class="modal">
+  <div class="modal-backdrop" onclick="closeModal('modalPeminjaman')"></div>
+  <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 relative">
+    <h3 id="judulPinjam" class="text-xl font-bold mb-4">Pinjamkan Alat</h3>
+    <input type="hidden" id="pinjamId">
+    <div class="space-y-4">
+      <div><label class="text-xs font-semibold text-gray-600">Barang *</label><select id="pinjamItem" class="input-field w-full rounded-lg px-3 py-2 text-sm"></select></div>
+      <div><label class="text-xs font-semibold text-gray-600">Nama Peminjam *</label><input type="text" id="pinjamNama" class="input-field w-full rounded-lg px-3 py-2 text-sm" placeholder="Nama Siswa/Guru"></div>
+      <div><label class="text-xs font-semibold text-gray-600">Jenis Peminjam</label>
+        <select id="pinjamJenis" class="input-field w-full rounded-lg px-3 py-2 text-sm">
+          <option value="Siswa">Siswa</option><option value="Guru">Guru</option><option value="Staf">Staf</option><option value="Lainnya">Lainnya</option>
+        </select>
+      </div>
+      <div><label class="text-xs font-semibold text-gray-600">Jumlah *</label><input type="number" id="pinjamJumlah" class="input-field w-full rounded-lg px-3 py-2 text-sm" value="1"></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="text-xs font-semibold text-gray-600">Tgl Pinjam *</label><input type="date" id="pinjamTglPinjam" class="input-field w-full rounded-lg px-3 py-2 text-sm"></div>
+        <div><label class="text-xs font-semibold text-gray-600">Tgl Kembali *</label><input type="date" id="pinjamTglKembali" class="input-field w-full rounded-lg px-3 py-2 text-sm"></div>
+      </div>
+      <div><label class="text-xs font-semibold text-gray-600">Keterangan</label><textarea id="pinjamKet" class="input-field w-full rounded-lg px-3 py-2 text-sm" rows="2" placeholder="Keperluan peminjaman"></textarea></div>
+    </div>
+    <div class="flex justify-end gap-2 mt-6">
+      <button onclick="closeModal('modalPeminjaman')" class="btn bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-xl font-semibold">Batal</button>
+      <button onclick="savePeminjaman()" class="btn btn-warning px-6 py-2 rounded-xl font-semibold text-white">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Detail Item -->
+<div id="modalDetail" class="modal">
+  <div class="modal-backdrop" onclick="closeModal('modalDetail')"></div>
+  <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-6 relative">
+    <button onclick="closeModal('modalDetail')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+    <div id="detailContent"></div>
+  </div>
+</div>
 
 <!-- 🆕 LIGHTBOX MODAL UNTUK MEMPERBESAR GAMBAR -->
 <div id="imageLightbox" class="lightbox" onclick="closeLightbox()">
@@ -495,6 +616,9 @@ let DB = {
   movements: [],
   loans: []
 };
+
+// 🛠️ PERBAIKAN: Deklarasi variabel filter yang sebelumnya hilang
+let currentPinjamFilter = '';
 
 function loadDB() {
   const saved = localStorage.getItem('sibeng_db');
@@ -1272,7 +1396,10 @@ function deletePinjam(id) {
   DB.loans = DB.loans.filter(l => l.id !== id);
   saveDB(); toast('Peminjaman dihapus', 'info'); renderPeminjaman();
 }
-function filterPinjam(status) { currentPinjamFilter = status; renderPeminjaman(); }
+function filterPinjam(status) { 
+  currentPinjamFilter = status; 
+  renderPeminjaman(); 
+}
 function renderPeminjaman() {
   const container = document.getElementById('peminjamanContainer');
   let list = [...DB.loans];
