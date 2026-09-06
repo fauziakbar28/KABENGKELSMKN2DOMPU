@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIRAB Bengkel - SMKN 2 Dompu</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { font-family: 'Inter', 'Segoe UI', sans-serif; }
+  body { background: linear-gradient(135deg, #f0f4ff 0%, #faf5ff 50%, #fef3f2 100%); min-height: 100vh; }
+  .gradient-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+  .gradient-blue { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+  .gradient-green { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+  .gradient-orange { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+  .gradient-red { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+  .gradient-purple { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); }
+  .gradient-word { background: linear-gradient(135deg, #2b579a 0%, #1e3f6f 100%); }
+  .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+  .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -10px rgba(0,0,0,0.15); }
+  .tab-btn { position: relative; transition: all 0.3s; }
+  .tab-btn.active { background: rgba(255,255,255,0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+  .tab-btn.active::after { content:''; position:absolute; bottom:-2px; left:50%; transform:translateX(-50%); width:60%; height:3px; background:white; border-radius:3px 3px 0 0; }
+  .fade-in { animation: fadeIn 0.4s ease-out; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes slideIn { from { opacity:0; transform:scale(0.95); } to { opacity:1; transform:scale(1); } }
+  .modal { display:none; position:fixed; inset:0; z-index:100; align-items:center; justify-content:center; padding:1rem; }
+  .modal.show { display:flex; animation: fadeIn 0.2s; }
+  .modal-backdrop { position:absolute; inset:0; background:rgba(15,23,42,0.6); backdrop-filter:blur(8px); }
+  .modal-content { position:relative; animation: slideIn 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+  .btn { transition: all 0.2s; position: relative; overflow: hidden; }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); box-shadow: 0 4px 15px rgba(102,126,234,0.4); color:white; }
+  .btn-primary:hover { box-shadow: 0 6px 20px rgba(102,126,234,0.6); transform: translateY(-1px); }
+  .btn-success { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); box-shadow: 0 4px 15px rgba(17,153,142,0.4); color:white; }
+  .btn-danger { background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%); box-shadow: 0 4px 15px rgba(235,51,73,0.4); color:white; }
+  .btn-word { background: linear-gradient(135deg, #2b579a 0%, #1e3f6f 100%); box-shadow: 0 4px 15px rgba(43,87,154,0.4); color:white; }
+  .btn-word:hover { box-shadow: 0 6px 20px rgba(43,87,154,0.6); transform: translateY(-1px); }
+  .toast { position:fixed; top:20px; right:20px; z-index:200; min-width:280px; padding:16px 20px; border-radius:12px; color:white; font-weight:500; box-shadow:0 10px 30px rgba(0,0,0,0.2); animation: slideInRight 0.4s cubic-bezier(0.34,1.56,0.64,1); display:flex; align-items:center; gap:12px; }
+  @keyframes slideInRight { from { transform:translateX(120%); opacity:0; } to { transform:translateX(0); opacity:1; } }
+  .toast.hide { animation: slideOutRight 0.3s forwards; }
+  @keyframes slideOutRight { to { transform:translateX(120%); opacity:0; } }
+  .toast-success { background: linear-gradient(135deg, #11998e, #38ef7d); }
+  .toast-error { background: linear-gradient(135deg, #eb3349, #f45c43); }
+  .toast-info { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+  .toast-warning { background: linear-gradient(135deg, #fa709a, #fee140); }
+  .priority-tinggi { background: linear-gradient(135deg, #fee2e2, #fecaca); color: #991b1b; border: 1px solid #fca5a5; }
+  .priority-sedang { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; border: 1px solid #fcd34d; }
+  .priority-rendah { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #065f46; border: 1px solid #6ee7b7; }
+  .table-row { transition: all 0.2s; }
+  .table-row:hover { background: linear-gradient(90deg, rgba(102,126,234,0.05), rgba(118,75,162,0.05)); transform: scale(1.005); }
+  .input-field { transition: all 0.2s; border: 2px solid #e5e7eb; }
+  .input-field:focus { border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.1); outline: none; }
+  .stat-icon { width:56px; height:56px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:28px; box-shadow:0 8px 20px rgba(0,0,0,0.1); }
+  .progress-bar { height:8px; border-radius:4px; background:#e5e7eb; overflow:hidden; position:relative; }
+  .progress-fill { height:100%; border-radius:4px; background: linear-gradient(90deg, #667eea, #764ba2); transition: width 0.8s cubic-bezier(0.4,0,0.2,1); position:relative; }
+  .progress-fill::after { content:''; position:absolute; inset:0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); animation: shimmer 2s infinite; }
+  @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+  .empty-state { padding: 60px 20px; text-align: center; }
+  .empty-state-icon { font-size: 80px; margin-bottom: 16px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1)); }
+  .custom-check { appearance:none; width:22px; height:22px; border:2px solid #cbd5e1; border-radius:6px; cursor:pointer; position:relative; transition:all 0.2s; flex-shrink:0; }
+  .custom-check:checked { background: linear-gradient(135deg, #667eea, #764ba2); border-color: #667eea; }
+  .custom-check:checked::after { content:'✓'; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); color:white; font-size:14px; font-weight:bold; }
+  .jurusan-select-card { transition: all 0.2s; cursor: pointer; }
+  .jurusan-select-card:hover { transform: translateX(4px); border-color: #667eea; }
+  .jurusan-select-card.selected { background: linear-gradient(135deg, rgba(102,126,234,0.1), rgba(118,75,162,0.1)); border-color: #667eea; }
+
+  /*  KOP SURAT - FIXED: teks tidak terpotong */
+  .kop-surat { border-bottom: 4px double #000; padding-bottom: 10px; margin-bottom: 20px; }
+  .kop-surat-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .kop-surat-table td { vertical-align: middle; padding: 2px 4px; }
+  .kop-logo { width: 75px; height: 75px; object-fit: contain; }
+  .kop-logo-placeholder { width: 75px; height: 75px; display: flex; align-items: center; justify-content: center; background: #f3f4f6; border: 2px dashed #d1d5db; border-radius: 8px; font-size: 10px; color: #6b7280; text-align: center; padding: 4px; }
+  .kop-text { text-align: center; line-height: 1.25; }
+  .kop-text .provinsi {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    white-space: nowrap;        /* ✅ TIDAK TERPOTONG */
+    overflow: hidden;
+    text-overflow: clip;
+  }
+  .kop-text .dinas {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    white-space: nowrap;        /* ✅ TIDAK TERPOTONG */
+    overflow: hidden;
+    text-overflow: clip;
+  }
+  .kop-text .sekolah {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin: 2px 0;
+    white-space: nowrap;
+  }
+  .kop-text .alamat {
+    font-size: 10px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .kop-text .kontak {
+    font-size: 9px;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  @media print {
+    .no-print { display:none !important; }
+    body { background:white !important; }
+    .print-area { padding: 15px; box-shadow: none !important; }
+    .kop-surat { border-bottom: 3px double #000 !important; padding-bottom: 8px; margin-bottom: 15px; }
+    /* 🆕 Optimasi khusus saat cetak */
+    .kop-logo, .kop-logo-placeholder {
+      width: 70px !important;
+      height: 70px !important;
+    }
+    .kop-text .provinsi,
+    .kop-text .dinas {
+      font-size: 11px !important;
+      white-space: nowrap !important;
+    }
+    .kop-text .sekolah {
+      font-size: 15px !important;
+    }
+    .kop-text .alamat {
+      font-size: 9px !important;
+    }
+    .kop-text .kontak {
+      font-size: 8px !important;
+    }
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #f1f5f9; }
+  ::-webkit-scrollbar-thumb { background: linear-gradient(#a18cd1, #fbc2eb); border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: linear-gradient(#667eea, #764ba2); }
+</style>
+</head>
+<body>
+
+<header class="no-print sticky top-0 z-40 shadow-xl">
+  <div class="gradient-primary text-white">
+    <div class="container mx-auto px-4 py-5 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-3xl shadow-lg">🔧</div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-extrabold tracking-tight">SIRAB Bengkel</h1>
+          <p class="text-xs md:text-sm opacity-90 font-medium">Sistem Informasi RAB Bengkel — SMKN 2 Dompu</p>
+        </div>
+      </div>
+      <div class="text-right hidden md:block">
+        <div id="headerTahun" class="font-bold text-sm bg-white/20 px-3 py-1 rounded-full inline-block">T.A. 2026/2027</div>
+        <div class="text-xs opacity-90 mt-1" id="headerDate"></div>
+      </div>
+    </div>
+    <nav class="bg-black/10 border-t border-white/10">
+      <div class="container mx-auto px-2 flex gap-1 overflow-x-auto">
+        <button onclick="showTab('dashboard')" data-tab="dashboard" class="tab-btn active px-5 py-3 text-sm font-semibold whitespace-nowrap">📊 Dashboard</button>
+        <button onclick="showTab('jurusan')" data-tab="jurusan" class="tab-btn px-5 py-3 text-sm font-semibold whitespace-nowrap">🏫 Jurusan</button>
+        <button onclick="showTab('kebutuhan')" data-tab="kebutuhan" class="tab-btn px-5 py-3 text-sm font-semibold whitespace-nowrap"> Kebutuhan</button>
+        <button onclick="showTab('rab')" data-tab="rab" class="tab-btn px-5 py-3 text-sm font-semibold whitespace-nowrap">💰 RAB</button>
+        <button onclick="showTab('pengaturan')" data-tab="pengaturan" class="tab-btn px-5 py-3 text-sm font-semibold whitespace-nowrap">⚙️ Pengaturan</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="container mx-auto px-4 py-6">
+
+<!-- DASHBOARD -->
+<section id="tab-dashboard" class="tab-content fade-in">
+  <div class="mb-6">
+    <h2 class="text-3xl font-extrabold text-gray-800">Dashboard Ringkasan</h2>
+    <p class="text-gray-500 text-sm mt-1">Pantau kebutuhan bengkel Anda secara real-time</p>
+  </div>
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white rounded-2xl shadow-lg card-hover p-5 relative overflow-hidden">
+      <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full gradient-blue opacity-20"></div>
+      <div class="relative">
+        <div class="stat-icon gradient-blue text-white mb-3">🏫</div>
+        <div class="text-xs text-gray-500 font-semibold uppercase tracking-wide">Total Jurusan</div>
+        <div class="text-4xl font-extrabold text-gray-800 mt-1" id="statJurusan">0</div>
+        <div class="text-xs text-blue-600 mt-2 font-medium">↗ Aktif</div>
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl shadow-lg card-hover p-5 relative overflow-hidden">
+      <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full gradient-green opacity-20"></div>
+      <div class="relative">
+        <div class="stat-icon gradient-green text-white mb-3"></div>
+        <div class="text-xs text-gray-500 font-semibold uppercase tracking-wide">Total Item</div>
+        <div class="text-4xl font-extrabold text-gray-800 mt-1" id="statItem">0</div>
+        <div class="text-xs text-green-600 mt-2 font-medium">Alat & Bahan</div>
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl shadow-lg card-hover p-5 relative overflow-hidden">
+      <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full gradient-orange opacity-20"></div>
+      <div class="relative">
+        <div class="stat-icon gradient-orange text-white mb-3">💵</div>
+        <div class="text-xs text-gray-500 font-semibold uppercase tracking-wide">Total Anggaran</div>
+        <div class="text-xl font-extrabold text-gray-800 mt-1 leading-tight" id="statTotal">Rp 0</div>
+        <div class="text-xs text-orange-600 mt-2 font-medium">Rupiah</div>
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl shadow-lg card-hover p-5 relative overflow-hidden">
+      <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full gradient-red opacity-20"></div>
+      <div class="relative">
+        <div class="stat-icon gradient-red text-white mb-3">🔥</div>
+        <div class="text-xs text-gray-500 font-semibold uppercase tracking-wide">Prioritas Tinggi</div>
+        <div class="text-4xl font-extrabold text-gray-800 mt-1" id="statPrioritas">0</div>
+        <div class="text-xs text-red-600 mt-2 font-medium">Perlu perhatian</div>
+      </div>
+    </div>
+  </div>
+  <div class="grid lg:grid-cols-5 gap-4">
+    <div class="lg:col-span-3 bg-white rounded-2xl shadow-lg p-6">
+      <div class="flex items-center justify-between mb-5">
+        <div><h3 class="font-bold text-gray-800 text-lg"> Anggaran per Jurusan</h3><p class="text-xs text-gray-500">Distribusi anggaran kebutuhan</p></div>
+        <div class="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-white text-xl"></div>
+      </div>
+      <div id="chartJurusan" class="space-y-4"></div>
+    </div>
+    <div class="lg:col-span-2 bg-white rounded-2xl shadow-lg p-6">
+      <div class="flex items-center justify-between mb-5">
+        <div><h3 class="font-bold text-gray-800 text-lg">🏆 Top 5 Item Termahal</h3><p class="text-xs text-gray-500">Berdasarkan total nilai</p></div>
+        <div class="w-10 h-10 rounded-xl gradient-orange flex items-center justify-center text-white text-xl">🔥</div>
+      </div>
+      <div id="topItem" class="space-y-3"></div>
+    </div>
+  </div>
+  <div class="mt-6 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-2xl shadow-xl p-6 text-white">
+    <h3 class="font-bold text-lg mb-1">⚡ Aksi Cepat</h3>
+    <p class="text-sm opacity-90 mb-4">Mulai kelola kebutuhan bengkel Anda</p>
+    <div class="flex flex-wrap gap-3">
+      <button onclick="showTab('jurusan'); setTimeout(openJurusanModal, 300)" class="btn bg-white/20 hover:bg-white/30 backdrop-blur px-4 py-2 rounded-xl text-sm font-semibold">+ Tambah Jurusan</button>
+      <button onclick="showTab('kebutuhan'); setTimeout(openKebutuhanModal, 300)" class="btn bg-white/20 hover:bg-white/30 backdrop-blur px-4 py-2 rounded-xl text-sm font-semibold">+ Tambah Kebutuhan</button>
+      <button onclick="openRABSelector()" class="btn bg-white text-purple-700 hover:bg-gray-100 px-4 py-2 rounded-xl text-sm font-bold">💰 Generate RAB</button>
+    </div>
+  </div>
+</section>
+
+<!-- JURUSAN -->
+<section id="tab-jurusan" class="tab-content hidden fade-in">
+  <div class="flex flex-wrap justify-between items-center mb-6 gap-3">
+    <div><h2 class="text-3xl font-extrabold text-gray-800">Manajemen Jurusan</h2><p class="text-gray-500 text-sm mt-1">Kelola jurusan yang ada di bengkel Anda</p></div>
+    <button onclick="openJurusanModal()" class="btn btn-primary px-5 py-3 rounded-xl font-semibold flex items-center gap-2"><span class="text-xl">+</span> Tambah Jurusan</button>
+  </div>
+  <div id="jurusanContainer"></div>
+</section>
+
+<!-- KEBUTUHAN -->
+<section id="tab-kebutuhan" class="tab-content hidden fade-in">
+  <div class="flex flex-wrap justify-between items-center mb-6 gap-3">
+    <div><h2 class="text-3xl font-extrabold text-gray-800">Daftar Kebutuhan Praktek</h2><p class="text-gray-500 text-sm mt-1">Kelola alat dan bahan untuk setiap jurusan</p></div>
+    <button onclick="openKebutuhanModal()" class="btn btn-success px-5 py-3 rounded-xl font-semibold flex items-center gap-2"><span class="text-xl">+</span> Tambah Kebutuhan</button>
+  </div>
+  <div class="bg-white rounded-2xl shadow-lg p-5 mb-4">
+    <div class="flex items-center gap-2 mb-4">
+      <div class="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center text-xl">🔍</div>
+      <div><h3 class="font-bold text-gray-800">Filter & Pencarian</h3><p class="text-xs text-gray-500">Temukan item dengan cepat</p></div>
+    </div>
+    <div class="grid md:grid-cols-4 gap-3">
+      <div><label class="text-xs text-gray-600 font-semibold mb-1 block"> Jurusan</label><select id="filterJurusan" onchange="renderKebutuhan()" class="input-field w-full rounded-lg px-3 py-2 text-sm"><option value="">Semua Jurusan</option></select></div>
+      <div><label class="text-xs text-gray-600 font-semibold mb-1 block"> Jenis</label><select id="filterJenis" onchange="renderKebutuhan()" class="input-field w-full rounded-lg px-3 py-2 text-sm"><option value="">Semua Jenis</option><option value="Alat">🔧 Alat</option><option value="Bahan">📦 Bahan</option></select></div>
+      <div><label class="text-xs text-gray-600 font-semibold mb-1 block">🎯 Prioritas</label><select id="filterPrioritas" onchange="renderKebutuhan()" class="input-field w-full rounded-lg px-3 py-2 text-sm"><option value="">Semua Prioritas</option><option value="Tinggi">🔴 Tinggi</option><option value="Sedang"> Sedang</option><option value="Rendah">🟢 Rendah</option></select></div>
+      <div><label class="text-xs text-gray-600 font-semibold mb-1 block"> Cari</label><input type="text" id="filterCari" oninput="renderKebutuhan()" placeholder="Ketik nama item..." class="input-field w-full rounded-lg px-3 py-2 text-sm"></div>
+    </div>
+  </div>
+  <div id="kebutuhanContainer"></div>
+</section>
+
+<!-- RAB -->
+<section id="tab-rab" class="tab-content hidden fade-in">
+  <div class="flex flex-wrap justify-between items-center mb-6 gap-3 no-print">
+    <div><h2 class="text-3xl font-extrabold text-gray-800">Rencana Anggaran Biaya</h2><p class="text-gray-500 text-sm mt-1">Dokumen resmi kebutuhan bengkel</p></div>
+    <div class="flex gap-2 flex-wrap">
+      <button onclick="openRABSelector()" class="btn btn-primary px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2">🔄 Generate RAB</button>
+      <button onclick="exportWord()" class="btn btn-word px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2"><span class="text-lg"></span> Word</button>
+      <button onclick="exportExcel()" class="btn btn-success px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2">📊 Excel</button>
+      <button onclick="window.print()" class="btn bg-gray-700 hover:bg-gray-800 text-white px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2">️ Cetak/PDF</button>
+    </div>
+  </div>
+  <div id="rabArea" class="print-area bg-white rounded-2xl shadow-xl p-6 md:p-10">
+    <div id="rabContent" class="text-sm">
+      <div class="empty-state">
+        <div class="empty-state-icon"></div>
+        <h3 class="text-xl font-bold text-gray-700 mb-2">Belum Ada RAB</h3>
+        <p class="text-gray-500 mb-4">Klik tombol "Generate RAB" untuk menyusun laporan resmi</p>
+        <button onclick="openRABSelector()" class="btn btn-primary px-6 py-3 rounded-xl font-semibold">💰 Mulai Generate RAB</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PENGATURAN -->
+<section id="tab-pengaturan" class="tab-content hidden fade-in">
+  <div class="mb-6">
+    <h2 class="text-3xl font-extrabold text-gray-800">Pengaturan Aplikasi</h2>
+    <p class="text-gray-500 text-sm mt-1">Konfigurasi identitas, kop surat, dan cadangan data</p>
+  </div>
+  <div class="grid lg:grid-cols-2 gap-5">
+    <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+      <div class="flex items-center gap-3 mb-5 pb-4 border-b">
+        <div class="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center text-2xl text-white">🏛️</div>
+        <div><h3 class="font-bold text-gray-800 text-lg">Kop Surat RAB</h3><p class="text-xs text-gray-500">Logo & identitas di header dokumen</p></div>
+      </div>
+      <div class="space-y-4">
+        <div class="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border border-blue-100">
+          <label class="text-xs text-blue-700 font-bold mb-2 block">🖼️ Logo Kiri (Lambang NTB)</label>
+          <div class="flex items-center gap-3">
+            <div id="previewLogoKiri" class="w-20 h-20 rounded-lg bg-white border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden"><span class="text-xs text-gray-400 text-center px-1">Belum ada logo</span></div>
+            <div class="flex-1">
+              <label class="btn btn-primary px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer inline-block">📤 Upload Logo<input type="file" accept="image/*" onchange="uploadLogo('kiri', event)" class="hidden"></label>
+              <button onclick="removeLogo('kiri')" class="btn bg-red-50 hover:bg-red-100 text-red-600 px-3 py-2 rounded-lg text-xs font-semibold mt-1">🗑️ Hapus</button>
+            </div>
+          </div>
+        </div>
+        <div class="p-4 bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl border border-amber-100">
+          <label class="text-xs text-amber-700 font-bold mb-2 block">🖼️ Logo Kanan (SMKN 2 Dompu)</label>
+          <div class="flex items-center gap-3">
+            <div id="previewLogoKanan" class="w-20 h-20 rounded-lg bg-white border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden"><span class="text-xs text-gray-400 text-center px-1">Belum ada logo</span></div>
+            <div class="flex-1">
+              <label class="btn btn-warning px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer inline-block">📤 Upload Logo<input type="file" accept="image/*" onchange="uploadLogo('kanan', event)" class="hidden"></label>
+              <button onclick="removeLogo('kanan')" class="btn bg-red-50 hover:bg-red-100 text-red-600 px-3 py-2 rounded-lg text-xs font-semibold mt-1">🗑️ Hapus</button>
+            </div>
+          </div>
+        </div>
+        <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
+          <div class="flex items-start gap-2">
+            <div class="text-xl">💡</div>
+            <div class="text-xs text-gray-700">
+              <strong class="block mb-1">Tips Upload Logo:</strong>
+              <ul class="list-disc ml-3 space-y-1">
+                <li>Format: PNG (transparan) atau JPG</li>
+                <li>Ukuran ideal: 200x200 px</li>
+                <li>Logo akan tersimpan otomatis di browser</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+      <div class="flex items-center gap-3 mb-5 pb-4 border-b">
+        <div class="w-12 h-12 rounded-xl gradient-green flex items-center justify-center text-2xl text-white">🏫</div>
+        <div><h3 class="font-bold text-gray-800 text-lg">Identitas Sekolah</h3><p class="text-xs text-gray-500">Informasi yang tampil di kop surat</p></div>
+      </div>
+      <div class="space-y-4">
+        <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Nama Provinsi / Instansi Atas</label><input type="text" id="setProvinsi" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="PEMERINTAH PROVINSI NUSA TENGGARA BARAT"></div>
+        <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Dinas / Unit</label><input type="text" id="setDinas" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="DINAS PENDIDIKAN DAN KEBUDAYAAN"></div>
+        <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Nama Sekolah</label><input type="text" id="setSekolah" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="SMK NEGERI 2 DOMPU"></div>
+        <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Alamat</label><input type="text" id="setAlamat" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="Jalan Lintas Wisata Lakey-Kareke Kec. Dompu 84219"></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Email</label><input type="text" id="setEmail" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="smkn2dompu@gmail.com"></div>
+          <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Website</label><input type="text" id="setWebsite" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="www.smkn2dompu.sch.id"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Tahun Anggaran</label><input type="text" id="setTahun" class="input-field w-full rounded-lg px-3 py-2.5 text-sm"></div>
+          <div><label class="text-xs text-gray-600 font-semibold mb-1 block">PPN (%)</label><input type="number" id="setPPN" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" value="0" min="0" max="100"></div>
+        </div>
+        <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Nama Ketua Kompetensi Keahlian</label><input type="text" id="setKakorli" class="input-field w-full rounded-lg px-3 py-2.5 text-sm"></div>
+        <div><label class="text-xs text-gray-600 font-semibold mb-1 block">NIP Ketua KK</label><input type="text" id="setNIPKakorli" class="input-field w-full rounded-lg px-3 py-2.5 text-sm"></div>
+        <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Nama Kepala Bengkel</label><input type="text" id="setKepala" class="input-field w-full rounded-lg px-3 py-2.5 text-sm"></div>
+        <div><label class="text-xs text-gray-600 font-semibold mb-1 block">NIP Kepala Bengkel</label><input type="text" id="setNIP" class="input-field w-full rounded-lg px-3 py-2.5 text-sm"></div>
+        <button onclick="saveSettings()" class="btn btn-primary w-full py-3 rounded-xl font-semibold">💾 Simpan Pengaturan</button>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-lg p-6 card-hover lg:col-span-2">
+      <div class="flex items-center gap-3 mb-5 pb-4 border-b">
+        <div class="w-12 h-12 rounded-xl gradient-orange flex items-center justify-center text-2xl text-white">💾</div>
+        <div><h3 class="font-bold text-gray-800 text-lg">Backup & Restore</h3><p class="text-xs text-gray-500">Amankan data Anda secara berkala</p></div>
+      </div>
+      <div class="grid md:grid-cols-3 gap-3">
+        <button onclick="exportJSON()" class="btn btn-success py-3 rounded-xl font-semibold flex items-center justify-center gap-2"> Download Backup</button>
+        <label class="btn btn-warning py-3 rounded-xl font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-lg"> Restore dari File<input type="file" accept=".json" onchange="importJSON(event)" class="hidden"></label>
+        <button onclick="resetAll()" class="btn btn-danger py-3 rounded-xl font-semibold flex items-center justify-center gap-2">🗑️ Hapus Semua Data</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- MODAL JURUSAN -->
+<div id="modalJurusan" class="modal">
+  <div class="modal-backdrop" onclick="closeModal('modalJurusan')"></div>
+  <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 relative">
+    <div class="flex items-center gap-3 mb-5 pb-4 border-b">
+      <div class="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center text-2xl text-white">🏫</div>
+      <div><h3 class="text-xl font-bold text-gray-800" id="judulJurusan">Tambah Jurusan</h3><p class="text-xs text-gray-500">Isi data jurusan dengan lengkap</p></div>
+    </div>
+    <input type="hidden" id="jurusanId">
+    <div class="space-y-4">
+      <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Nama Jurusan <span class="text-red-500">*</span></label><input type="text" id="jurusanNama" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="Contoh: Teknik Kendaraan Ringan"></div>
+      <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Kepala Bengkel / PJ</label><input type="text" id="jurusanKepala" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="Nama penanggung jawab"></div>
+    </div>
+    <div class="flex justify-end gap-2 mt-6">
+      <button onclick="closeModal('modalJurusan')" class="btn px-5 py-2.5 border-2 border-gray-200 rounded-xl font-semibold hover:bg-gray-50">Batal</button>
+      <button onclick="saveJurusan()" class="btn btn-primary px-5 py-2.5 rounded-xl font-semibold">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KEBUTUHAN -->
+<div id="modalKebutuhan" class="modal">
+  <div class="modal-backdrop" onclick="closeModal('modalKebutuhan')"></div>
+  <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-6 relative max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center gap-3 mb-5 pb-4 border-b">
+      <div class="w-12 h-12 rounded-xl gradient-green flex items-center justify-center text-2xl text-white">📦</div>
+      <div><h3 class="text-xl font-bold text-gray-800" id="judulKebutuhan">Tambah Kebutuhan</h3><p class="text-xs text-gray-500">Lengkapi data item kebutuhan</p></div>
+    </div>
+    <input type="hidden" id="kebutuhanId">
+    <div class="grid md:grid-cols-2 gap-4">
+      <div class="md:col-span-2"><label class="text-xs text-gray-600 font-semibold mb-1 block">Jurusan <span class="text-red-500">*</span></label><select id="kebutuhanJurusan" class="input-field w-full rounded-lg px-3 py-2.5 text-sm"></select></div>
+      <div class="md:col-span-2"><label class="text-xs text-gray-600 font-semibold mb-1 block">Nama Item <span class="text-red-500">*</span></label><input type="text" id="kebutuhanNama" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="Contoh: Kunci Ring 10mm"></div>
+      <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Jenis <span class="text-red-500">*</span></label><select id="kebutuhanJenis" class="input-field w-full rounded-lg px-3 py-2.5 text-sm"><option value="Alat">🔧 Alat</option><option value="Bahan">📦 Bahan</option></select></div>
+      <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Kategori</label><input type="text" id="kebutuhanKategori" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="Contoh: Perkakas Tangan" list="listKategori"><datalist id="listKategori"></datalist></div>
+      <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Jumlah <span class="text-red-500">*</span></label><input type="number" id="kebutuhanQty" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" min="0" step="any" value="1"></div>
+      <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Satuan <span class="text-red-500">*</span></label><input type="text" id="kebutuhanSatuan" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="Unit/Set/Liter/Pcs" list="listSatuan"><datalist id="listSatuan"><option value="Unit"><option value="Set"><option value="Pcs"><option value="Buah"><option value="Liter"><option value="Kg"><option value="Meter"><option value="Pack"><option value="Box"><option value="Lembar"><option value="Botol"></datalist></div>
+      <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Harga Satuan (Rp) <span class="text-red-500">*</span></label><input type="number" id="kebutuhanHarga" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" min="0" value="0"></div>
+      <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Prioritas <span class="text-red-500">*</span></label><select id="kebutuhanPrioritas" class="input-field w-full rounded-lg px-3 py-2.5 text-sm"><option value="Tinggi"> Tinggi</option><option value="Sedang">🟡 Sedang</option><option value="Rendah">🟢 Rendah</option></select></div>
+      <div class="md:col-span-2"><label class="text-xs text-gray-600 font-semibold mb-1 block">Keterangan</label><textarea id="kebutuhanKet" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" rows="2" placeholder="Spesifikasi, merek, catatan..."></textarea></div>
+    </div>
+    <div class="flex justify-end gap-2 mt-6">
+      <button onclick="closeModal('modalKebutuhan')" class="btn px-5 py-2.5 border-2 border-gray-200 rounded-xl font-semibold hover:bg-gray-50">Batal</button>
+      <button onclick="saveKebutuhan()" class="btn btn-success px-5 py-2.5 rounded-xl font-semibold">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PILIH JURUSAN UNTUK RAB -->
+<div id="modalRABSelector" class="modal">
+  <div class="modal-backdrop" onclick="closeModal('modalRABSelector')"></div>
+  <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 relative max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center gap-3 mb-5 pb-4 border-b">
+      <div class="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center text-2xl text-white">💰</div>
+      <div><h3 class="text-xl font-bold text-gray-800">Pilih Jurusan untuk RAB</h3><p class="text-xs text-gray-500">Centang jurusan yang akan dimasukkan ke dokumen RAB</p></div>
+    </div>
+    <div id="rabSelectorBody" class="space-y-2 mb-4"></div>
+    <div class="flex items-center justify-between p-3 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl mb-4">
+      <div class="text-sm"><span class="font-bold text-indigo-700" id="rabSelectedCount">0</span><span class="text-gray-600">jurusan dipilih</span></div>
+      <div class="text-sm font-bold text-green-700" id="rabSelectedTotal">Rp 0</div>
+    </div>
+    <div class="flex flex-wrap gap-2 mb-4">
+      <button onclick="rabSelectAll(true)" class="btn flex-1 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 py-2 rounded-lg font-semibold text-sm">✅ Pilih Semua</button>
+      <button onclick="rabSelectAll(false)" class="btn flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2 rounded-lg font-semibold text-sm">❌ Batal Semua</button>
+    </div>
+    <div class="flex justify-end gap-2">
+      <button onclick="closeModal('modalRABSelector')" class="btn px-5 py-2.5 border-2 border-gray-200 rounded-xl font-semibold hover:bg-gray-50">Batal</button>
+      <button onclick="executeGenerateRAB()" class="btn btn-primary px-5 py-2.5 rounded-xl font-semibold">💰 Generate RAB</button>
+    </div>
+  </div>
+</div>
+
+<footer class="text-center text-xs text-gray-500 py-8 no-print">
+  <div class="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow">
+    <span>© 2026</span> <span class="font-bold text-gray-700">SMKN 2 Dompu</span> <span>• SIRAB Bengkel v2.4</span>
+  </div>
+</footer>
+
+<script>
+// ==================== TOAST ====================
+function toast(msg, type = 'success') {
+  const icons = { success: '✅', error: '', info: 'ℹ️', warning: '⚠️' };
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.innerHTML = `<span class="text-2xl">${icons[type]}</span><span>${msg}</span>`;
+  document.body.appendChild(t);
+  setTimeout(() => { t.classList.add('hide'); setTimeout(() => t.remove(), 300); }, 3000);
+}
+
+// ==================== DATA LAYER ====================
+let DB = {
+  settings: {
+    sekolah: 'SMK NEGERI 2 DOMPU',
+    provinsi: 'PEMERINTAH PROVINSI NUSA TENGGARA BARAT',
+    dinas: 'DINAS PENDIDIKAN DAN KEBUDAYAAN',
+    alamat: 'Jalan Lintas Wisata Lakey-Kareke Kec. Dompu 84219',
+    email: 'smkn2dompu@gmail.com',
+    website: 'www.smkn2dompu.sch.id',
+    bengkel: 'Unit Produksi Bengkel',
+    tahun: '2026/2027',
+    ppn: 0,
+    kepala: '',
+    nip: '',
+    kakorli: '',
+    nipKakorli: '',
+    logoKiri: '',
+    logoKanan: ''
+  },
+  jurusan: [],
+  kebutuhan: []
+};
+
+function loadDB() {
+  const saved = localStorage.getItem('sirab_db');
+  if (saved) { try { DB = JSON.parse(saved); } catch(e) { console.error(e); } }
+  DB.settings = DB.settings || {};
+  DB.jurusan = DB.jurusan || [];
+  DB.kebutuhan = DB.kebutuhan || [];
+}
+function saveDB() { localStorage.setItem('sirab_db', JSON.stringify(DB)); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function rp(n) { return 'Rp ' + (Number(n)||0).toLocaleString('id-ID'); }
+
+// ==================== LOGO UPLOAD ====================
+function uploadLogo(posisi, event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { toast('File harus berupa gambar!', 'error'); return; }
+  if (file.size > 2 * 1024 * 1024) { toast('Ukuran file maksimal 2MB!', 'error'); return; }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    DB.settings[posisi === 'kiri' ? 'logoKiri' : 'logoKanan'] = e.target.result;
+    saveDB();
+    updateLogoPreview(posisi);
+    toast(`Logo ${posisi} berhasil diupload!`, 'success');
+  };
+  reader.readAsDataURL(file);
+}
+function removeLogo(posisi) {
+  if (!confirm(`Hapus logo ${posisi}?`)) return;
+  DB.settings[posisi === 'kiri' ? 'logoKiri' : 'logoKanan'] = '';
+  saveDB();
+  updateLogoPreview(posisi);
+  toast(`Logo ${posisi} dihapus`, 'info');
+}
+function updateLogoPreview(posisi) {
+  const key = posisi === 'kiri' ? 'logoKiri' : 'logoKanan';
+  const el = document.getElementById(posisi === 'kiri' ? 'previewLogoKiri' : 'previewLogoKanan');
+  const data = DB.settings[key];
+  if (data) {
+    el.innerHTML = `<img src="${data}" class="kop-logo" alt="Logo ${posisi}">`;
+  } else {
+    el.innerHTML = `<span class="text-xs text-gray-400 text-center px-1">Belum ada logo</span>`;
+  }
+}
+
+// ==================== TAB NAVIGATION ====================
+function showTab(name) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+  const tab = document.getElementById('tab-' + name);
+  tab.classList.remove('hidden');
+  tab.classList.remove('fade-in'); void tab.offsetWidth; tab.classList.add('fade-in');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-tab="${name}"]`).classList.add('active');
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'jurusan') renderJurusan();
+  if (name === 'kebutuhan') renderKebutuhan();
+  if (name === 'pengaturan') loadSettingsForm();
+}
+
+// ==================== JURUSAN ====================
+function openJurusanModal(id = null) {
+  document.getElementById('jurusanId').value = '';
+  document.getElementById('jurusanNama').value = '';
+  document.getElementById('jurusanKepala').value = '';
+  document.getElementById('judulJurusan').textContent = 'Tambah Jurusan';
+  if (id) {
+    const j = DB.jurusan.find(x => x.id === id);
+    if (j) {
+      document.getElementById('jurusanId').value = j.id;
+      document.getElementById('jurusanNama').value = j.nama;
+      document.getElementById('jurusanKepala').value = j.kepala || '';
+      document.getElementById('judulJurusan').textContent = 'Edit Jurusan';
+    }
+  }
+  document.getElementById('modalJurusan').classList.add('show');
+}
+function saveJurusan() {
+  const id = document.getElementById('jurusanId').value;
+  const nama = document.getElementById('jurusanNama').value.trim();
+  const kepala = document.getElementById('jurusanKepala').value.trim();
+  if (!nama) { toast('Nama jurusan wajib diisi!', 'error'); return; }
+  if (id) {
+    const j = DB.jurusan.find(x => x.id === id);
+    j.nama = nama; j.kepala = kepala;
+    toast('Jurusan berhasil diperbarui!', 'success');
+  } else {
+    DB.jurusan.push({ id: uid(), nama, kepala });
+    toast('Jurusan baru ditambahkan!', 'success');
+  }
+  saveDB(); closeModal('modalJurusan'); renderJurusan();
+}
+function deleteJurusan(id) {
+  const j = DB.jurusan.find(x => x.id === id);
+  const count = DB.kebutuhan.filter(k => k.jurusanId === id).length;
+  if (!confirm(`Hapus jurusan "${j.nama}"?\n${count} item kebutuhan terkait juga akan dihapus.`)) return;
+  DB.jurusan = DB.jurusan.filter(x => x.id !== id);
+  DB.kebutuhan = DB.kebutuhan.filter(k => k.jurusanId !== id);
+  saveDB(); toast('Jurusan dihapus', 'info'); renderJurusan();
+}
+function renderJurusan() {
+  const container = document.getElementById('jurusanContainer');
+  if (DB.jurusan.length === 0) {
+    container.innerHTML = `<div class="bg-white rounded-2xl shadow-lg"><div class="empty-state">
+      <div class="empty-state-icon">🏫</div>
+      <h3 class="text-xl font-bold text-gray-700 mb-2">Belum Ada Jurusan</h3>
+      <p class="text-gray-500 mb-5">Mulai tambahkan jurusan yang ada di bengkel Anda</p>
+      <button onclick="openJurusanModal()" class="btn btn-primary px-6 py-3 rounded-xl font-semibold">+ Tambah Jurusan Pertama</button>
+    </div></div>`;
+    return;
+  }
+  const gradients = ['gradient-blue', 'gradient-green', 'gradient-orange', 'gradient-purple', 'gradient-red', 'gradient-primary'];
+  container.innerHTML = `<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+    ${DB.jurusan.map((j, i) => {
+      const items = DB.kebutuhan.filter(k => k.jurusanId === j.id);
+      const total = items.reduce((s, k) => s + (k.jumlah * k.hargaSatuan), 0);
+      const grad = gradients[i % gradients.length];
+      return `<div class="bg-white rounded-2xl shadow-lg card-hover overflow-hidden">
+        <div class="${grad} p-5 text-white relative overflow-hidden">
+          <div class="absolute -right-6 -bottom-6 text-8xl opacity-20">🏫</div>
+          <div class="relative"><h3 class="font-bold text-lg leading-tight">${j.nama}</h3><p class="text-xs opacity-90 mt-1">${j.kepala ? '👤 ' + j.kepala : 'Belum ada PJ'}</p></div>
+        </div>
+        <div class="p-5">
+          <div class="grid grid-cols-2 gap-3 mb-4">
+            <div class="bg-gray-50 rounded-xl p-3 text-center"><div class="text-xs text-gray-500 font-semibold">ITEM</div><div class="text-2xl font-extrabold text-gray-800">${items.length}</div></div>
+            <div class="bg-gray-50 rounded-xl p-3 text-center"><div class="text-xs text-gray-500 font-semibold">ANGGARAN</div><div class="text-sm font-extrabold text-green-700">${rp(total)}</div></div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="openJurusanModal('${j.id}')" class="btn flex-1 bg-blue-50 hover:bg-blue-100 text-blue-700 py-2 rounded-lg font-semibold text-sm">✏️ Edit</button>
+            <button onclick="deleteJurusan('${j.id}')" class="btn flex-1 bg-red-50 hover:bg-red-100 text-red-700 py-2 rounded-lg font-semibold text-sm">🗑️ Hapus</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+// ==================== KEBUTUHAN ====================
+function openKebutuhanModal(id = null) {
+  if (DB.jurusan.length === 0) { toast('Tambahkan jurusan terlebih dahulu!', 'warning'); return; }
+  const sel = document.getElementById('kebutuhanJurusan');
+  sel.innerHTML = DB.jurusan.map(j => `<option value="${j.id}">${j.nama}</option>`).join('');
+  document.getElementById('kebutuhanId').value = '';
+  document.getElementById('kebutuhanNama').value = '';
+  document.getElementById('kebutuhanJenis').value = 'Alat';
+  document.getElementById('kebutuhanKategori').value = '';
+  document.getElementById('kebutuhanQty').value = 1;
+  document.getElementById('kebutuhanSatuan').value = '';
+  document.getElementById('kebutuhanHarga').value = 0;
+  document.getElementById('kebutuhanPrioritas').value = 'Sedang';
+  document.getElementById('kebutuhanKet').value = '';
+  document.getElementById('judulKebutuhan').textContent = 'Tambah Kebutuhan';
+  const kategoriSet = [...new Set(DB.kebutuhan.map(k => k.kategori).filter(Boolean))];
+  document.getElementById('listKategori').innerHTML = kategoriSet.map(k => `<option value="${k}">`).join('');
+  if (id) {
+    const k = DB.kebutuhan.find(x => x.id === id);
+    if (k) {
+      document.getElementById('kebutuhanId').value = k.id;
+      sel.value = k.jurusanId;
+      document.getElementById('kebutuhanNama').value = k.nama;
+      document.getElementById('kebutuhanJenis').value = k.jenis;
+      document.getElementById('kebutuhanKategori').value = k.kategori || '';
+      document.getElementById('kebutuhanQty').value = k.jumlah;
+      document.getElementById('kebutuhanSatuan').value = k.satuan;
+      document.getElementById('kebutuhanHarga').value = k.hargaSatuan;
+      document.getElementById('kebutuhanPrioritas').value = k.prioritas;
+      document.getElementById('kebutuhanKet').value = k.keterangan || '';
+      document.getElementById('judulKebutuhan').textContent = 'Edit Kebutuhan';
+    }
+  }
+  document.getElementById('modalKebutuhan').classList.add('show');
+}
+function saveKebutuhan() {
+  const id = document.getElementById('kebutuhanId').value;
+  const data = {
+    jurusanId: document.getElementById('kebutuhanJurusan').value,
+    nama: document.getElementById('kebutuhanNama').value.trim(),
+    jenis: document.getElementById('kebutuhanJenis').value,
+    kategori: document.getElementById('kebutuhanKategori').value.trim(),
+    jumlah: parseFloat(document.getElementById('kebutuhanQty').value) || 0,
+    satuan: document.getElementById('kebutuhanSatuan').value.trim(),
+    hargaSatuan: parseFloat(document.getElementById('kebutuhanHarga').value) || 0,
+    prioritas: document.getElementById('kebutuhanPrioritas').value,
+    keterangan: document.getElementById('kebutuhanKet').value.trim()
+  };
+  if (!data.nama) { toast('Nama item wajib diisi!', 'error'); return; }
+  if (!data.satuan) { toast('Satuan wajib diisi!', 'error'); return; }
+  if (id) {
+    const k = DB.kebutuhan.find(x => x.id === id);
+    Object.assign(k, data);
+    toast('Item berhasil diperbarui!', 'success');
+  } else {
+    DB.kebutuhan.push({ id: uid(), ...data });
+    toast('Kebutuhan baru ditambahkan!', 'success');
+  }
+  saveDB(); closeModal('modalKebutuhan'); renderKebutuhan();
+}
+function deleteKebutuhan(id) {
+  if (!confirm('Hapus item kebutuhan ini?')) return;
+  DB.kebutuhan = DB.kebutuhan.filter(k => k.id !== id);
+  saveDB(); toast('Item dihapus', 'info'); renderKebutuhan();
+}
+function renderKebutuhan() {
+  const fJur = document.getElementById('filterJurusan');
+  const curVal = fJur.value;
+  fJur.innerHTML = '<option value="">Semua Jurusan</option>' + DB.jurusan.map(j => `<option value="${j.id}">${j.nama}</option>`).join('');
+  fJur.value = curVal;
+  const fJ = fJur.value;
+  const fJe = document.getElementById('filterJenis').value;
+  const fP = document.getElementById('filterPrioritas').value;
+  const fC = document.getElementById('filterCari').value.toLowerCase();
+  let list = DB.kebutuhan.filter(k => {
+    if (fJ && k.jurusanId !== fJ) return false;
+    if (fJe && k.jenis !== fJe) return false;
+    if (fP && k.prioritas !== fP) return false;
+    if (fC && !k.nama.toLowerCase().includes(fC)) return false;
+    return true;
+  });
+  const prioOrder = { 'Tinggi': 0, 'Sedang': 1, 'Rendah': 2 };
+  list.sort((a,b) => {
+    const ja = DB.jurusan.find(j => j.id === a.jurusanId)?.nama || '';
+    const jb = DB.jurusan.find(j => j.id === b.jurusanId)?.nama || '';
+    if (prioOrder[a.prioritas] !== prioOrder[b.prioritas]) return prioOrder[a.prioritas] - prioOrder[b.prioritas];
+    if (ja !== jb) return ja.localeCompare(jb);
+    return a.nama.localeCompare(b.nama);
+  });
+  const container = document.getElementById('kebutuhanContainer');
+  if (list.length === 0) {
+    container.innerHTML = `<div class="bg-white rounded-2xl shadow-lg"><div class="empty-state">
+      <div class="empty-state-icon">📋</div>
+      <h3 class="text-xl font-bold text-gray-700 mb-2">${DB.kebutuhan.length === 0 ? 'Belum Ada Kebutuhan' : 'Tidak Ada Hasil'}</h3>
+      <p class="text-gray-500 mb-5">${DB.kebutuhan.length === 0 ? 'Mulai tambahkan kebutuhan praktek bengkel' : 'Coba ubah filter pencarian Anda'}</p>
+      ${DB.kebutuhan.length === 0 ? `<button onclick="openKebutuhanModal()" class="btn btn-success px-6 py-3 rounded-xl font-semibold">+ Tambah Kebutuhan Pertama</button>` : ''}
+    </div></div>`;
+    return;
+  }
+  let totalFiltered = 0;
+  const rows = list.map((k, i) => {
+    const j = DB.jurusan.find(x => x.id === k.jurusanId);
+    const sub = k.jumlah * k.hargaSatuan;
+    totalFiltered += sub;
+    const prioClass = 'priority-' + k.prioritas.toLowerCase();
+    const jenisIcon = k.jenis === 'Alat' ? '🔧' : '📦';
+    const jenisBg = k.jenis === 'Alat' ? 'bg-blue-100 text-blue-800' : 'bg-orange-100 text-orange-800';
+    return `<tr class="table-row border-b border-gray-100">
+      <td class="p-3 text-center text-gray-500 font-semibold">${i+1}</td>
+      <td class="p-3"><div class="inline-flex items-center gap-2 px-2 py-1 rounded-lg bg-gray-100 text-xs font-semibold">🏫 ${j?.nama || '-'}</div></td>
+      <td class="p-3"><div class="font-semibold text-gray-800">${k.nama}</div>${k.keterangan ? `<div class="text-xs text-gray-500 mt-0.5 italic">${k.keterangan}</div>`:''}</td>
+      <td class="p-3"><span class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-lg ${jenisBg} font-semibold">${jenisIcon} ${k.jenis}</span></td>
+      <td class="p-3 text-xs text-gray-600">${k.kategori || '-'}</td>
+      <td class="p-3 text-center font-bold text-gray-800">${k.jumlah}</td>
+      <td class="p-3 text-xs text-gray-600">${k.satuan}</td>
+      <td class="p-3 text-right text-xs text-gray-600">${rp(k.hargaSatuan)}</td>
+      <td class="p-3 text-right font-bold text-green-700">${rp(sub)}</td>
+      <td class="p-3 text-center"><span class="inline-block text-xs px-2.5 py-1 rounded-full font-bold ${prioClass}">${k.prioritas}</span></td>
+      <td class="p-3"><div class="flex gap-1 justify-center">
+        <button onclick="openKebutuhanModal('${k.id}')" class="btn w-8 h-8 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 flex items-center justify-center" title="Edit">✏️</button>
+        <button onclick="deleteKebutuhan('${k.id}')" class="btn w-8 h-8 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center" title="Hapus">🗑️</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+  container.innerHTML = `<div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="bg-gradient-to-r from-indigo-50 to-purple-50 text-gray-700">
+          <th class="p-3 text-left text-xs font-bold uppercase tracking-wide">No</th>
+          <th class="p-3 text-left text-xs font-bold uppercase tracking-wide">Jurusan</th>
+          <th class="p-3 text-left text-xs font-bold uppercase tracking-wide">Nama Item</th>
+          <th class="p-3 text-left text-xs font-bold uppercase tracking-wide">Jenis</th>
+          <th class="p-3 text-left text-xs font-bold uppercase tracking-wide">Kategori</th>
+          <th class="p-3 text-center text-xs font-bold uppercase tracking-wide">Qty</th>
+          <th class="p-3 text-left text-xs font-bold uppercase tracking-wide">Satuan</th>
+          <th class="p-3 text-right text-xs font-bold uppercase tracking-wide">Harga</th>
+          <th class="p-3 text-right text-xs font-bold uppercase tracking-wide">Subtotal</th>
+          <th class="p-3 text-center text-xs font-bold uppercase tracking-wide">Prioritas</th>
+          <th class="p-3 text-center text-xs font-bold uppercase tracking-wide">Aksi</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr class="bg-gradient-to-r from-green-50 to-emerald-50 font-bold">
+          <td colspan="8" class="p-4 text-right text-gray-700">Total Terpilih:</td>
+          <td class="p-4 text-right text-green-700 text-lg">${rp(totalFiltered)}</td>
+          <td colspan="2"></td>
+        </tr></tfoot>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard() {
+  document.getElementById('statJurusan').textContent = DB.jurusan.length;
+  document.getElementById('statItem').textContent = DB.kebutuhan.length;
+  const total = DB.kebutuhan.reduce((s,k) => s + k.jumlah * k.hargaSatuan, 0);
+  document.getElementById('statTotal').textContent = rp(total);
+  document.getElementById('statPrioritas').textContent = DB.kebutuhan.filter(k => k.prioritas === 'Tinggi').length;
+  const chart = document.getElementById('chartJurusan');
+  if (DB.jurusan.length === 0) { chart.innerHTML = `<div class="text-center py-8"><div class="text-5xl mb-2">📊</div><p class="text-gray-500 text-sm">Belum ada data jurusan</p></div>`; }
+  else {
+    const values = DB.jurusan.map(j => DB.kebutuhan.filter(k => k.jurusanId === j.id).reduce((s,k)=>s+k.jumlah*k.hargaSatuan,0));
+    const maxVal = Math.max(...values, 1);
+    const gradients = ['gradient-blue', 'gradient-green', 'gradient-orange', 'gradient-purple', 'gradient-red', 'gradient-primary'];
+    chart.innerHTML = DB.jurusan.map((j, idx) => {
+      const t = values[idx]; const pct = (t / maxVal * 100).toFixed(0); const grad = gradients[idx % gradients.length];
+      return `<div><div class="flex justify-between items-center mb-2"><div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full ${grad}"></div><span class="text-sm font-semibold text-gray-700">${j.nama}</span></div><span class="text-sm font-bold text-gray-800">${rp(t)}</span></div><div class="progress-bar"><div class="progress-fill ${grad}" style="width:${pct}%"></div></div></div>`;
+    }).join('');
+  }
+  const top = [...DB.kebutuhan].sort((a,b) => (b.jumlah*b.hargaSatuan) - (a.jumlah*a.hargaSatuan)).slice(0,5);
+  const topEl = document.getElementById('topItem');
+  if (top.length === 0) { topEl.innerHTML = `<div class="text-center py-8"><div class="text-5xl mb-2">🏆</div><p class="text-gray-500 text-sm">Belum ada data</p></div>`; }
+  else {
+    const medals = ['🥇', '', '🥉', '🏅', '🏅'];
+    topEl.innerHTML = top.map((k,i) => {
+      const j = DB.jurusan.find(x => x.id === k.jurusanId);
+      return `<div class="flex items-center justify-between p-3 rounded-xl bg-gradient-to-r from-gray-50 to-white hover:shadow-md transition">
+        <div class="flex items-center gap-3"><div class="text-2xl">${medals[i]}</div><div><div class="font-semibold text-gray-800 text-sm">${k.nama}</div><div class="text-xs text-gray-500">${j?.nama||''}</div></div></div>
+        <div class="font-extrabold text-green-700 text-sm">${rp(k.jumlah*k.hargaSatuan)}</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ==================== RAB SELECTOR ====================
+function openRABSelector() {
+  if (DB.jurusan.length === 0) { toast('Tambahkan jurusan terlebih dahulu!', 'warning'); return; }
+  if (DB.kebutuhan.length === 0) { toast('Belum ada data kebutuhan!', 'warning'); return; }
+  const body = document.getElementById('rabSelectorBody');
+  const gradients = ['gradient-blue', 'gradient-green', 'gradient-orange', 'gradient-purple', 'gradient-red', 'gradient-primary'];
+  body.innerHTML = DB.jurusan.map((j, i) => {
+    const items = DB.kebutuhan.filter(k => k.jurusanId === j.id);
+    const total = items.reduce((s,k) => s + k.jumlah * k.hargaSatuan, 0);
+    const grad = gradients[i % gradients.length];
+    if (items.length === 0) return '';
+    return `<label class="jurusan-select-card flex items-center gap-3 p-3 border-2 border-gray-200 rounded-xl bg-white">
+      <input type="checkbox" class="custom-check rab-jurusan-check" data-id="${j.id}" onchange="updateRABSelectorInfo()" checked>
+      <div class="w-10 h-10 rounded-lg ${grad} flex items-center justify-center text-white text-lg flex-shrink-0">🏫</div>
+      <div class="flex-1 min-w-0"><div class="font-bold text-gray-800 text-sm truncate">${j.nama}</div><div class="text-xs text-gray-500">${items.length} item • ${j.kepala ? 'PJ: '+j.kepala : 'Tanpa PJ'}</div></div>
+      <div class="text-right flex-shrink-0"><div class="text-sm font-extrabold text-green-700">${rp(total)}</div></div>
+    </label>`;
+  }).join('');
+  const validJurusan = DB.jurusan.filter(j => DB.kebutuhan.some(k => k.jurusanId === j.id));
+  if (validJurusan.length === 0) { body.innerHTML = `<div class="text-center py-6"><div class="text-5xl mb-2"></div><p class="text-gray-500 text-sm">Belum ada jurusan yang memiliki data kebutuhan</p></div>`; }
+  updateRABSelectorInfo();
+  document.getElementById('modalRABSelector').classList.add('show');
+}
+function rabSelectAll(state) { document.querySelectorAll('.rab-jurusan-check').forEach(cb => cb.checked = state); updateRABSelectorInfo(); }
+function updateRABSelectorInfo() {
+  const checked = document.querySelectorAll('.rab-jurusan-check:checked');
+  let total = 0;
+  checked.forEach(cb => {
+    const id = cb.dataset.id;
+    total += DB.kebutuhan.filter(k => k.jurusanId === id).reduce((s,k) => s + k.jumlah * k.hargaSatuan, 0);
+    cb.closest('.jurusan-select-card').classList.toggle('selected', cb.checked);
+  });
+  document.getElementById('rabSelectedCount').textContent = checked.length;
+  document.getElementById('rabSelectedTotal').textContent = rp(total);
+}
+function executeGenerateRAB() {
+  const checked = document.querySelectorAll('.rab-jurusan-check:checked');
+  if (checked.length === 0) { toast('Pilih minimal 1 jurusan!', 'warning'); return; }
+  const selectedIds = Array.from(checked).map(cb => cb.dataset.id);
+  closeModal('modalRABSelector');
+  generateRAB(selectedIds);
+}
+
+// ==================== 🆕 KOP SURAT - FIXED ====================
+function generateKopSurat() {
+  const s = DB.settings;
+  const logoKiri = s.logoKiri ? `<img src="${s.logoKiri}" class="kop-logo" alt="Logo">` : `<div class="kop-logo-placeholder">Logo<br>NTB</div>`;
+  const logoKanan = s.logoKanan ? `<img src="${s.logoKanan}" class="kop-logo" alt="Logo">` : `<div class="kop-logo-placeholder">Logo<br>SMKN 2</div>`;
+  return `
+    <div class="kop-surat">
+      <table class="kop-surat-table">
+        <colgroup>
+          <col style="width: 85px;">
+          <col style="width: auto;">
+          <col style="width: 85px;">
+        </colgroup>
+        <tr>
+          <td style="text-align: center;">${logoKiri}</td>
+          <td class="kop-text">
+            <div class="provinsi">${s.provinsi || 'PEMERINTAH PROVINSI NUSA TENGGARA BARAT'}</div>
+            <div class="dinas">${s.dinas || 'DINAS PENDIDIKAN DAN KEBUDAYAAN'}</div>
+            <div class="sekolah">${s.sekolah || 'SMK NEGERI 2 DOMPU'}</div>
+            <div class="alamat">${s.alamat || 'Jalan Lintas Wisata Lakey-Kareke Kec. Dompu 84219'}</div>
+            <div class="kontak">email: ${s.email || 'smkn2dompu@gmail.com'} ${s.website ? '| website: ' + s.website : ''}</div>
+          </td>
+          <td style="text-align: center;">${logoKanan}</td>
+        </tr>
+      </table>
+    </div>
+  `;
+}
+
+// ==================== RAB GENERATOR ====================
+function generateRAB(selectedJurusanIds) {
+  const selectedJurusan = DB.jurusan.filter(j => selectedJurusanIds.includes(j.id));
+  let scopeText = '';
+  if (selectedJurusan.length === DB.jurusan.filter(j => DB.kebutuhan.some(k => k.jurusanId === j.id)).length) {
+    scopeText = ' Semua Jurusan';
+  } else if (selectedJurusan.length === 1) {
+    scopeText = '📋 ' + selectedJurusan[0].nama;
+  } else {
+    scopeText = '📋 ' + selectedJurusan.length + ' Jurusan: ' + selectedJurusan.map(j => j.nama).join(', ');
+  }
+
+  let html = '';
+  html += generateKopSurat();
+  html += `
+    <div class="text-center my-6">
+      <h1 class="text-xl md:text-2xl font-extrabold text-gray-800 tracking-tight underline decoration-2 underline-offset-4">RENCANA ANGGARAN BIAYA (RAB)</h1>
+      <h2 class="text-base md:text-lg font-bold text-gray-700 mt-1">KEBUTUHAN PRAKTIK BENGKEL</h2>
+      <p class="text-sm text-gray-600 mt-2">Tahun Anggaran <span class="font-bold">${DB.settings.tahun || '2026/2027'}</span></p>
+      <p class="text-xs text-indigo-600 mt-1 font-semibold">${scopeText}</p>
+    </div>
+  `;
+
+  let grandTotal = 0;
+  let grandNo = 0;
+  const sectionLabels = ['A','B','C','D','E','F','G','H','I','J'];
+
+  selectedJurusanIds.forEach((jid, jIdx) => {
+    const j = DB.jurusan.find(x => x.id === jid);
+    if (!j) return;
+    const items = DB.kebutuhan.filter(k => k.jurusanId === j.id);
+    if (items.length === 0) return;
+    const prioOrder = { 'Tinggi': 0, 'Sedang': 1, 'Rendah': 2 };
+    items.sort((a,b) => prioOrder[a.prioritas] - prioOrder[b.prioritas] || a.nama.localeCompare(b.nama));
+    const subTotal = items.reduce((s,k) => s + k.jumlah * k.hargaSatuan, 0);
+    grandTotal += subTotal;
+    const label = sectionLabels[jIdx] || String(jIdx+1);
+    html += `
+      <div class="mb-8">
+        <div class="bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-3 rounded-t-xl flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-white/20 backdrop-blur flex items-center justify-center font-extrabold text-lg">${label}</div>
+          <div><h3 class="font-bold text-base">${j.nama.toUpperCase()}</h3>${j.kepala ? `<p class="text-xs opacity-90">PJ: ${j.kepala}</p>` : ''}</div>
+        </div>
+        <table class="w-full text-xs border-collapse">
+          <thead><tr class="bg-gray-100">
+            <th class="border border-gray-300 p-2 w-10 text-center">No</th>
+            <th class="border border-gray-300 p-2 text-left">Uraian Kebutuhan</th>
+            <th class="border border-gray-300 p-2 w-14 text-center">Vol</th>
+            <th class="border border-gray-300 p-2 w-16 text-center">Satuan</th>
+            <th class="border border-gray-300 p-2 w-28 text-right">Harga Satuan</th>
+            <th class="border border-gray-300 p-2 w-28 text-right">Jumlah (Rp)</th>
+          </tr></thead>
+          <tbody>
+            ${items.map(k => {
+              grandNo++;
+              const sub = k.jumlah * k.hargaSatuan;
+              return `<tr>
+                <td class="border border-gray-300 p-2 text-center">${grandNo}</td>
+                <td class="border border-gray-300 p-2"><strong>${k.nama}</strong>${k.keterangan?`<div class="text-gray-500 italic text-[10px]">${k.keterangan}</div>`:''}<div class="text-[10px] text-gray-500 mt-0.5">${k.jenis} • ${k.kategori||'-'}</div></td>
+                <td class="border border-gray-300 p-2 text-center">${k.jumlah}</td>
+                <td class="border border-gray-300 p-2 text-center">${k.satuan}</td>
+                <td class="border border-gray-300 p-2 text-right">${rp(k.hargaSatuan)}</td>
+                <td class="border border-gray-300 p-2 text-right font-semibold">${rp(sub)}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+          <tfoot><tr class="bg-gradient-to-r from-indigo-50 to-purple-50 font-bold">
+            <td colspan="5" class="border border-gray-300 p-2 text-right">Sub Total ${j.nama}:</td>
+            <td class="border border-gray-300 p-2 text-right text-indigo-700">${rp(subTotal)}</td>
+          </tr></tfoot>
+        </table>
+      </div>
+    `;
+  });
+
+  const ppn = DB.settings.ppn || 0;
+  const ppnVal = grandTotal * ppn / 100;
+  const totalAkhir = grandTotal + ppnVal;
+  const kakorli = DB.settings.kakorli || '_______________________';
+  const nipKakorli = DB.settings.nipKakorli || '____________________';
+  const kepala = DB.settings.kepala || '_______________________';
+  const nipKepala = DB.settings.nip || '____________________';
+
+  html += `
+    <div class="mt-8 border-t-4 border-double border-gray-300 pt-5">
+      <table class="w-full text-sm">
+        <tr class="border-b"><td class="py-2">Jumlah Total Sebelum PPN</td><td class="py-2 text-right font-semibold">${rp(grandTotal)}</td></tr>
+        ${ppn > 0 ? `<tr class="border-b"><td class="py-2">PPN ${ppn}%</td><td class="py-2 text-right">${rp(ppnVal)}</td></tr>` : ''}
+        <tr class="bg-gradient-to-r from-yellow-100 to-orange-100 font-extrabold text-base">
+          <td class="py-3 px-3 rounded-l-lg">TOTAL KESELURUHAN</td>
+          <td class="py-3 px-3 text-right rounded-r-lg text-orange-700">${rp(totalAkhir)}</td>
+        </tr>
+      </table>
+      <p class="text-xs text-gray-600 italic mt-3 bg-gray-50 p-3 rounded-lg">💬 <strong>Terbilang:</strong> <em>${terbilang(totalAkhir)} Rupiah</em></p>
+    </div>
+    <div class="mt-12 grid grid-cols-2 gap-8 text-sm">
+      <div class="text-center">
+        <p class="font-semibold">Mengetahui,</p>
+        <p class="font-semibold">Ketua Kompetensi Keahlian</p>
+        <div class="h-24"></div>
+        <p class="font-bold border-b-2 border-gray-400 inline-block px-8 pb-1">${kakorli}</p>
+        <p class="text-xs mt-1">NIP. ${nipKakorli}</p>
+      </div>
+      <div class="text-center">
+        <p>Dompu, ${new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}</p>
+        <p class="font-semibold">Kepala Bengkel</p>
+        <div class="h-24"></div>
+        <p class="font-bold border-b-2 border-gray-400 inline-block px-8 pb-1">${kepala}</p>
+        <p class="text-xs mt-1">NIP. ${nipKepala}</p>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('rabContent').innerHTML = html;
+  toast('RAB berhasil dibuat dengan kop surat resmi!', 'success');
+  showTab('rab');
+}
+
+// ==================== EXPORT WORD (FIXED) ====================
+function exportWord() {
+  const content = document.getElementById('rabContent').innerHTML;
+  if (!content || content.includes('empty-state')) {
+    toast('Generate RAB terlebih dahulu!', 'warning');
+    return;
+  }
+
+  const s = DB.settings;
+  const sekolah = s.sekolah || 'SMK NEGERI 2 DOMPU';
+  const tahun = s.tahun || '2026/2027';
+  const tglCetak = new Date().toLocaleDateString('id-ID', {day:'numeric',month:'long',year:'numeric'});
+
+  const wordHeader = `
+    <html xmlns:o='urn:schemas-microsoft-com:office:office'
+          xmlns:w='urn:schemas-microsoft-com:office:word'
+          xmlns='http://www.w3.org/TR/REC-html40'>
+    <head>
+      <meta charset='utf-8'>
+      <meta name='ProgId' content='Word.Document'>
+      <meta name='Generator' content='Microsoft Word 15'>
+      <title>RAB ${sekolah} - ${tahun}</title>
+      <!--[if gte mso 9]>
+      <xml>
+        <w:WordDocument>
+          <w:View>Print</w:View>
+          <w:Zoom>100</w:Zoom>
+          <w:DoNotOptimizeForBrowser/>
+        </w:WordDocument>
+      </xml>
+      <![endif]-->
+      <style>
+        @page { size: A4; margin: 2cm 2cm 2cm 2cm; }
+        body { font-family: 'Times New Roman', Times, serif; font-size: 12pt; line-height: 1.5; color: #000; margin: 0; padding: 0; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 10pt; }
+        th, td { border: 1px solid #000; padding: 4pt 6pt; font-size: 11pt; vertical-align: middle; }
+        th { background-color: #e0e0e0; font-weight: bold; text-align: center; }
+        .kop-surat { border-bottom: 3px double #000; padding-bottom: 10pt; margin-bottom: 15pt; }
+        .kop-surat-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        .kop-surat-table td { border: none; padding: 2pt 4pt; vertical-align: middle; }
+        .kop-logo { width: 70px; height: 70px; }
+        .kop-logo-placeholder { width: 70px; height: 70px; border: 1px dashed #999; display: table-cell; text-align: center; vertical-align: middle; font-size: 9pt; color: #666; }
+        .kop-text { text-align: center; line-height: 1.25; }
+        .kop-text .provinsi,
+        .kop-text .dinas {
+          font-size: 11pt;
+          font-weight: bold;
+          white-space: nowrap;
+          letter-spacing: 0.3pt;
+        }
+        .kop-text .sekolah {
+          font-size: 14pt;
+          font-weight: bold;
+          letter-spacing: 1pt;
+          margin: 3pt 0;
+          text-decoration: underline;
+          white-space: nowrap;
+        }
+        .kop-text .alamat { font-size: 9pt; white-space: nowrap; }
+        .kop-text .kontak { font-size: 8pt; white-space: nowrap; }
+        h1, h2, h3 { text-align: center; margin: 10pt 0; }
+        h1 { font-size: 14pt; text-decoration: underline; }
+        h2 { font-size: 12pt; }
+        p { margin: 5pt 0; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .text-bold { font-weight: bold; }
+        .no-border td, .no-border th { border: none; }
+        .italic { font-style: italic; }
+        .small { font-size: 10pt; }
+        .bg-gray { background-color: #f0f0f0; }
+        .bg-yellow { background-color: #fff9c4; }
+        .bg-blue { background-color: #e3f2fd; }
+        .mt-large { margin-top: 40pt; }
+        .signature-box { text-align: center; margin-top: 30pt; }
+        .signature-space { height: 70pt; }
+        .underline-name { border-bottom: 1px solid #000; display: inline-block; padding: 0 20pt; font-weight: bold; }
+      </style>
+    </head>
+    <body>
+  `;
+
+  const wordFooter = `
+      <div class="mt-large small" style="text-align: right; color: #666;">
+        Dicetak: ${tglCetak} | SIRAB Bengkel SMKN 2 Dompu
+      </div>
+    </body>
+    </html>
+  `;
+
+  const fullHtml = wordHeader + content + wordFooter;
+  const blob = new Blob(['\ufeff', fullHtml], { type: 'application/msword' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const filename = `RAB_${sekolah.replace(/\s+/g,'_')}_${tahun.replace(/\//g,'-')}_${new Date().toISOString().slice(0,10)}.doc`;
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('File Word berhasil diunduh! Buka dengan Microsoft Word.', 'success');
+}
+
+// ==================== TERBILANG ====================
+function terbilang(n) {
+  n = Math.floor(Math.abs(n));
+  const satuan = ['','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];
+  if (n < 12) return satuan[n];
+  if (n < 20) return terbilang(n-10) + ' belas';
+  if (n < 100) return terbilang(Math.floor(n/10)) + ' puluh ' + terbilang(n%10);
+  if (n < 200) return 'seratus ' + terbilang(n-100);
+  if (n < 1000) return terbilang(Math.floor(n/100)) + ' ratus ' + terbilang(n%100);
+  if (n < 2000) return 'seribu ' + terbilang(n-1000);
+  if (n < 1000000) return terbilang(Math.floor(n/1000)) + ' ribu ' + terbilang(n%1000);
+  if (n < 1000000000) return terbilang(Math.floor(n/1000000)) + ' juta ' + terbilang(n%1000000);
+  return terbilang(Math.floor(n/1000000000)) + ' miliar ' + terbilang(n%1000000000);
+}
+
+// ==================== EXPORT EXCEL ====================
+function exportExcel() {
+  if (DB.kebutuhan.length === 0) { toast('Belum ada data!', 'warning'); return; }
+  const wb = XLSX.utils.book_new();
+  const rekap = [['REKAP KEBUTUHAN PRAKTIK BENGKEL'], [(DB.settings.sekolah||'SMKN 2 DOMPU') + ' - T.A. ' + (DB.settings.tahun||'')], []];
+  rekap.push(['No','Jurusan','Jenis','Nama Item','Kategori','Jumlah','Satuan','Harga Satuan','Subtotal','Prioritas','Keterangan']);
+  DB.jurusan.forEach(j => {
+    DB.kebutuhan.filter(k => k.jurusanId === j.id).forEach(k => {
+      rekap.push([rekap.length-4, j.nama, k.jenis, k.nama, k.kategori||'-', k.jumlah, k.satuan, k.hargaSatuan, k.jumlah*k.hargaSatuan, k.prioritas, k.keterangan||'-']);
+    });
+  });
+  const ws1 = XLSX.utils.aoa_to_sheet(rekap);
+  XLSX.utils.book_append_sheet(wb, ws1, 'Rekap');
+
+  const rab = [['RENCANA ANGGARAN BIAYA (RAB)'], [(DB.settings.sekolah||'SMKN 2 DOMPU')], ['Tahun Anggaran: ' + (DB.settings.tahun||'')], []];
+  rab.push(['No','Uraian','Vol','Satuan','Harga Satuan','Jumlah (Rp)']);
+  let no = 1;
+  DB.jurusan.forEach(j => {
+    const items = DB.kebutuhan.filter(k => k.jurusanId === j.id);
+    if (items.length === 0) return;
+    rab.push([``, `=== ${j.nama.toUpperCase()} ===`, ``, ``, ``, ``]);
+    items.forEach(k => {
+      rab.push([no++, k.nama + (k.keterangan?' ('+k.keterangan+')':''), k.jumlah, k.satuan, k.hargaSatuan, k.jumlah*k.hargaSatuan]);
+    });
+  });
+  const ws2 = XLSX.utils.aoa_to_sheet(rab);
+  XLSX.utils.book_append_sheet(wb, ws2, 'RAB');
+
+  XLSX.writeFile(wb, `RAB_Bengkel_SMKN2_Dompu_${new Date().toISOString().slice(0,10)}.xlsx`);
+  toast('File Excel berhasil diunduh!', 'success');
+}
+
+// ==================== BACKUP JSON ====================
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(DB, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `backup_sirab_${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  toast('Backup berhasil diunduh!', 'success');
+}
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!data.jurusan || !data.kebutuhan) throw new Error('Format tidak valid');
+      if (!confirm('Data saat ini akan ditimpa. Lanjutkan?')) return;
+      DB = data; saveDB();
+      toast('Data berhasil direstore!', 'success');
+      showTab('dashboard');
+    } catch(err) { toast('File tidak valid: ' + err.message, 'error'); }
+  };
+  reader.readAsText(file);
+}
+function resetAll() {
+  if (!confirm('⚠️ PERINGATAN: Semua data akan dihapus permanen!\n\nLanjutkan?')) return;
+  if (!confirm('Yakin? Ini adalah konfirmasi terakhir.')) return;
+  localStorage.removeItem('sirab_db');
+  toast('Semua data dihapus', 'info');
+  setTimeout(() => location.reload(), 800);
+}
+
+// ==================== SETTINGS ====================
+function loadSettingsForm() {
+  document.getElementById('setProvinsi').value = DB.settings.provinsi || '';
+  document.getElementById('setDinas').value = DB.settings.dinas || '';
+  document.getElementById('setSekolah').value = DB.settings.sekolah || '';
+  document.getElementById('setAlamat').value = DB.settings.alamat || '';
+  document.getElementById('setEmail').value = DB.settings.email || '';
+  document.getElementById('setWebsite').value = DB.settings.website || '';
+  document.getElementById('setBengkel').value = DB.settings.bengkel || '';
+  document.getElementById('setTahun').value = DB.settings.tahun || '';
+  document.getElementById('setPPN').value = DB.settings.ppn || 0;
+  document.getElementById('setKakorli').value = DB.settings.kakorli || '';
+  document.getElementById('setNIPKakorli').value = DB.settings.nipKakorli || '';
+  document.getElementById('setKepala').value = DB.settings.kepala || '';
+  document.getElementById('setNIP').value = DB.settings.nip || '';
+  updateLogoPreview('kiri');
+  updateLogoPreview('kanan');
+}
+function saveSettings() {
+  DB.settings.provinsi = document.getElementById('setProvinsi').value;
+  DB.settings.dinas = document.getElementById('setDinas').value;
+  DB.settings.sekolah = document.getElementById('setSekolah').value;
+  DB.settings.alamat = document.getElementById('setAlamat').value;
+  DB.settings.email = document.getElementById('setEmail').value;
+  DB.settings.website = document.getElementById('setWebsite').value;
+  DB.settings.bengkel = document.getElementById('setBengkel').value;
+  DB.settings.tahun = document.getElementById('setTahun').value;
+  DB.settings.ppn = parseFloat(document.getElementById('setPPN').value) || 0;
+  DB.settings.kakorli = document.getElementById('setKakorli').value;
+  DB.settings.nipKakorli = document.getElementById('setNIPKakorli').value;
+  DB.settings.kepala = document.getElementById('setKepala').value;
+  DB.settings.nip = document.getElementById('setNIP').value;
+  saveDB(); updateHeader();
+  toast('Pengaturan berhasil disimpan!', 'success');
+}
+function updateHeader() {
+  document.getElementById('headerTahun').textContent = 'T.A. ' + (DB.settings.tahun || '-');
+  document.getElementById('headerDate').textContent = new Date().toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+}
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+// ==================== INIT ====================
+loadDB();
+updateHeader();
+showTab('dashboard');
+
+if (DB.jurusan.length === 0 && DB.kebutuhan.length === 0) {
+  setTimeout(() => {
+    if (confirm('🎉 Selamat datang di SIRAB Bengkel!\n\nApakah Bapak ingin menambahkan data contoh untuk mencoba aplikasi?')) {
+      const j1 = { id: uid(), nama: 'Teknik Kendaraan Ringan', kepala: 'Pak Ahmad' };
+      const j2 = { id: uid(), nama: 'Teknik Sepeda Motor', kepala: 'Pak Budi' };
+      DB.jurusan.push(j1, j2);
+      DB.kebutuhan.push(
+        { id: uid(), jurusanId: j1.id, nama: 'Kunci Ring 10mm', jenis: 'Alat', kategori: 'Perkakas Tangan', jumlah: 10, satuan: 'Unit', hargaSatuan: 45000, prioritas: 'Tinggi', keterangan: 'Merek Tekiro' },
+        { id: uid(), jurusanId: j1.id, nama: 'Oli Mesin 20W-50', jenis: 'Bahan', kategori: 'Pelumas', jumlah: 20, satuan: 'Liter', hargaSatuan: 35000, prioritas: 'Tinggi', keterangan: '' },
+        { id: uid(), jurusanId: j2.id, nama: 'Busi NGK C7HSA', jenis: 'Bahan', kategori: 'Sparepart', jumlah: 30, satuan: 'Pcs', hargaSatuan: 25000, prioritas: 'Sedang', keterangan: '' },
+        { id: uid(), jurusanId: j2.id, nama: 'Tool Kit TMM', jenis: 'Alat', kategori: 'Perkakas', jumlah: 5, satuan: 'Set', hargaSatuan: 850000, prioritas: 'Tinggi', keterangan: 'Lengkap' }
+      );
+      saveDB(); renderDashboard();
+      toast('Data contoh berhasil ditambahkan!', 'success');
+    }
+  }, 500);
+}
+</script>
+</body>
+</html>

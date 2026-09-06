@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal Bengkel - SMKN 2 Dompu</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { font-family: 'Inter', sans-serif; }
+  body { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); min-height: 100vh; }
+  .card { transition: all 0.3s; }
+  .card:hover { transform: translateY(-10px); }
+</style>
+</head>
+<body class="flex items-center justify-center p-4">
+  <div class="max-w-4xl w-full">
+    <div class="text-center mb-10">
+      <div class="text-6xl mb-4"></div>
+      <h1 class="text-4xl font-extrabold text-white mb-2">Portal Manajemen Bengkel</h1>
+      <p class="text-slate-400 text-lg">SMK Negeri 2 Dompu — Sistem Terintegrasi</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+      <!-- SIRAB -->
+      <a href="sirab.html" class="card block bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl p-6 shadow-2xl text-white">
+        <div class="text-5xl mb-4">💰</div>
+        <h2 class="text-2xl font-bold mb-2">SIRAB</h2>
+        <p class="text-indigo-100 text-sm mb-4">Sistem Informasi RAB Bengkel. Kelola perencanaan dan pengajuan anggaran alat & bahan.</p>
+        <div class="bg-white/20 px-4 py-2 rounded-lg text-sm font-semibold inline-block">Buka Aplikasi →</div>
+      </a>
+
+      <!-- SIBENG -->
+      <a href="sibeng.html" class="card block bg-gradient-to-br from-teal-500 to-emerald-600 rounded-2xl p-6 shadow-2xl text-white">
+        <div class="text-5xl mb-4">📦</div>
+        <h2 class="text-2xl font-bold mb-2">SIBENG</h2>
+        <p class="text-teal-100 text-sm mb-4">Sistem Inventaris Bengkel. Catat aset, stok, peminjaman, dan kondisi barang.</p>
+        <div class="bg-white/20 px-4 py-2 rounded-lg text-sm font-semibold inline-block">Buka Aplikasi →</div>
+      </a>
+
+      <!-- SILAKIN -->
+      <a href="silakin.html" class="card block bg-gradient-to-br from-rose-500 to-pink-600 rounded-2xl p-6 shadow-2xl text-white">
+        <div class="text-5xl mb-4">📊</div>
+        <h2 class="text-2xl font-bold mb-2">SILAKIN</h2>
+        <p class="text-rose-100 text-sm mb-4">Sistem Laporan Kinerja. Generate laporan kinerja kepala bengkel secara otomatis.</p>
+        <div class="bg-white/20 px-4 py-2 rounded-lg text-sm font-semibold inline-block">Buka Aplikasi →</div>
+      </a>
+    </div>
+
+    <div class="mt-12 bg-slate-800/50 rounded-xl p-6 border border-slate-700">
+      <h3 class="text-white font-bold mb-3 flex items-center gap-2">💡 Tips Penggunaan di GitHub Pages:</h3>
+      <ul class="text-slate-300 text-sm space-y-2 list-disc ml-5">
+        <li>Tiga aplikasi di atas <strong>saling terhubung otomatis</strong> (data SIRAB bisa dibaca SILAKIN, dll).</li>
+        <li>Data tersimpan di browser masing-masing perangkat. Gunakan fitur <strong>Backup/Restore (JSON)</strong> jika ingin memindahkan data dari laptop ke HP.</li>
+        <li>Rutin lakukan backup mingguan untuk keamanan data.</li>
+      </ul>
+    </div>
+    
+    <div class="text-center text-slate-500 text-xs mt-8">
+      © 2026 SMKN 2 Dompu • Dikembangkan untuk Kepala Bengkel
+    </div>
+  </div>
+</body>
+</html>

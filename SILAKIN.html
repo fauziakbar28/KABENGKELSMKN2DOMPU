@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SILAKIN - Laporan Kinerja Bengkel SMKN 2 Dompu</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { font-family: 'Inter', 'Segoe UI', sans-serif; }
+  body { background: linear-gradient(135deg, #fef2f2 0%, #fdf4ff 50%, #eff6ff 100%); min-height: 100vh; }
+  .gradient-primary { background: linear-gradient(135deg, #be123c 0%, #7c3aed 100%); }
+  .gradient-rose { background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); }
+  .gradient-purple { background: linear-gradient(135deg, #9333ea 0%, #7c3aed 100%); }
+  .gradient-amber { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+  .gradient-teal { background: linear-gradient(135deg, #0891b2 0%, #059669 100%); }
+  .gradient-indigo { background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); }
+  .gradient-emerald { background: linear-gradient(135deg, #059669 0%, #10b981 100%); }
+  .gradient-slate { background: linear-gradient(135deg, #475569 0%, #64748b 100%); }
+  /* Gradient khusus untuk kartu aplikasi */
+  .gradient-sirab { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+  .gradient-sibeng { background: linear-gradient(135deg, #0891b2 0%, #059669 100%); }
+
+  .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+  .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -10px rgba(0,0,0,0.15); }
+
+  /* Kartu aplikasi dengan efek lebih kuat */
+  .app-card {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .app-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.6s;
+  }
+  .app-card:hover::before { left: 100%; }
+  .app-card:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+  }
+  .app-card:active { transform: translateY(-2px) scale(0.99); }
+
+  .tab-btn { position: relative; transition: all 0.3s; }
+  .tab-btn.active { background: rgba(255,255,255,0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+  .tab-btn.active::after { content:''; position:absolute; bottom:-2px; left:50%; transform:translateX(-50%); width:60%; height:3px; background:white; border-radius:3px 3px 0 0; }
+  .fade-in { animation: fadeIn 0.4s ease-out; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes slideIn { from { opacity:0; transform:scale(0.95); } to { opacity:1; transform:scale(1); } }
+  .modal { display:none; position:fixed; inset:0; z-index:100; align-items:center; justify-content:center; padding:1rem; }
+  .modal.show { display:flex; animation: fadeIn 0.2s; }
+  .modal-backdrop { position:absolute; inset:0; background:rgba(15,23,42,0.6); backdrop-filter:blur(8px); }
+  .modal-content { position:relative; animation: slideIn 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+  .btn { transition: all 0.2s; position: relative; overflow: hidden; }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: linear-gradient(135deg, #be123c, #7c3aed); box-shadow: 0 4px 15px rgba(190,18,60,0.4); color:white; }
+  .btn-primary:hover { box-shadow: 0 6px 20px rgba(190,18,60,0.6); transform: translateY(-1px); }
+  .btn-success { background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 4px 15px rgba(5,150,105,0.4); color:white; }
+  .btn-danger { background: linear-gradient(135deg, #e11d48, #be123c); box-shadow: 0 4px 15px rgba(225,29,72,0.4); color:white; }
+  .btn-warning { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 4px 15px rgba(245,158,11,0.4); color:white; }
+  .toast { position:fixed; top:20px; right:20px; z-index:200; min-width:280px; padding:16px 20px; border-radius:12px; color:white; font-weight:500; box-shadow:0 10px 30px rgba(0,0,0,0.2); animation: slideInRight 0.4s cubic-bezier(0.34,1.56,0.64,1); display:flex; align-items:center; gap:12px; }
+  @keyframes slideInRight { from { transform:translateX(120%); opacity:0; } to { transform:translateX(0); opacity:1; } }
+  .toast.hide { animation: slideOutRight 0.3s forwards; }
+  @keyframes slideOutRight { to { transform:translateX(120%); opacity:0; } }
+  .toast-success { background: linear-gradient(135deg, #059669, #10b981); }
+  .toast-error { background: linear-gradient(135deg, #e11d48, #be123c); }
+  .toast-info { background: linear-gradient(135deg, #4f46e5, #6366f1); }
+  .toast-warning { background: linear-gradient(135deg, #f59e0b, #d97706); }
+  .input-field { transition: all 0.2s; border: 2px solid #e5e7eb; }
+  .input-field:focus { border-color: #be123c; box-shadow: 0 0 0 3px rgba(190,18,60,0.1); outline: none; }
+  .stat-icon { width:56px; height:56px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:28px; box-shadow:0 8px 20px rgba(0,0,0,0.1); }
+  .progress-bar { height:8px; border-radius:4px; background:#e5e7eb; overflow:hidden; }
+  .progress-fill { height:100%; border-radius:4px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1); position:relative; }
+  .progress-fill::after { content:''; position:absolute; inset:0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); animation: shimmer 2s infinite; }
+  @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+  .empty-state { padding: 60px 20px; text-align: center; }
+  .empty-state-icon { font-size: 80px; margin-bottom: 16px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1)); }
+  .score-ring { width: 160px; height: 160px; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; }
+  .score-ring::before { content: ''; position: absolute; inset: 8px; border-radius: 50%; background: white; }
+  .score-ring-content { position: relative; z-index: 1; text-align: center; }
+  .table-row { transition: all 0.2s; }
+  .table-row:hover { background: linear-gradient(90deg, rgba(190,18,60,0.05), rgba(124,58,237,0.05)); }
+
+  /* Tombol navigasi di header */
+  .header-app-btn {
+    transition: all 0.3s;
+    backdrop-filter: blur(10px);
+  }
+  .header-app-btn:hover {
+    transform: translateY(-2px);
+    background: rgba(255,255,255,0.3);
+  }
+
+  @media print {
+    .no-print { display:none !important; }
+    body { background:white !important; }
+    .print-area { padding: 20px; box-shadow: none !important; }
+  }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #f1f5f9; }
+  ::-webkit-scrollbar-thumb { background: linear-gradient(#e11d48, #9333ea); border-radius: 5px; }
+</style>
+</head>
+<body>
+
+<header class="no-print sticky top-0 z-40 shadow-xl">
+  <div class="gradient-primary text-white">
+    <div class="container mx-auto px-4 py-5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-3xl shadow-lg">📊</div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-extrabold tracking-tight">SILAKIN</h1>
+          <p class="text-xs md:text-sm opacity-90 font-medium">Sistem Informasi Laporan Kinerja Bengkel — SMKN 2 Dompu</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <!-- 🆕 Tombol Akses Cepat ke SIRAB & SIBENG -->
+        <div class="hidden md:flex items-center gap-2">
+          <button onclick="navigateTo('sirab')" class="header-app-btn flex items-center gap-2 bg-white/15 hover:bg-white/25 px-3 py-2 rounded-xl text-xs font-semibold" title="Buka SIRAB">
+            <span class="text-lg">💰</span>
+            <span>SIRAB</span>
+          </button>
+          <button onclick="navigateTo('sibeng')" class="header-app-btn flex items-center gap-2 bg-white/15 hover:bg-white/25 px-3 py-2 rounded-xl text-xs font-semibold" title="Buka SIBENG">
+            <span class="text-lg">📦</span>
+            <span>SIBENG</span>
+          </button>
+        </div>
+        <div class="text-right hidden lg:block border-l border-white/20 pl-3">
+          <div id="headerPeriode" class="font-bold text-sm bg-white/20 px-3 py-1 rounded-full inline-block">Semester Ganjil 2026/2027</div>
+          <div class="text-xs opacity-90 mt-1" id="headerDate"></div>
+        </div>
+      </div>
+    </div>
+    <nav class="bg-black/10 border-t border-white/10">
+      <div class="container mx-auto px-2 flex gap-1 overflow-x-auto">
+        <button onclick="showTab('dashboard')" data-tab="dashboard" class="tab-btn active px-4 py-3 text-sm font-semibold whitespace-nowrap">📊 Dashboard</button>
+        <button onclick="showTab('integrasi')" data-tab="integrasi" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">🔗 Data SIRAB & SIBENG</button>
+        <button onclick="showTab('kegiatan')" data-tab="kegiatan" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">📚 Kegiatan</button>
+        <button onclick="showTab('kerjasama')" data-tab="kerjasama" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">🏭 DU/DI</button>
+        <button onclick="showTab('prestasi')" data-tab="prestasi" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">🏆 Prestasi</button>
+        <button onclick="showTab('kendala')" data-tab="kendala" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">⚠️ Kendala</button>
+        <button onclick="showTab('laporan')" data-tab="laporan" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">📄 Laporan</button>
+        <button onclick="showTab('pengaturan')" data-tab="pengaturan" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">⚙️ Pengaturan</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="container mx-auto px-4 py-6">
+
+<!-- DASHBOARD -->
+<section id="tab-dashboard" class="tab-content fade-in">
+  <div class="mb-6">
+    <h2 class="text-3xl font-extrabold text-gray-800">Dashboard Kinerja Bengkel</h2>
+    <p class="text-gray-500 text-sm mt-1">Skor kinerja dihitung otomatis dari data SIRAB & SIBENG + input manual</p>
+  </div>
+
+  <!-- 🆕 KARTU APLIKASI TERKAIT -->
+  <div class="mb-6">
+    <div class="flex items-center gap-2 mb-3">
+      <div class="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-xl text-white">🚀</div>
+      <div>
+        <h3 class="font-bold text-gray-800 text-lg">Aplikasi Terkait</h3>
+        <p class="text-xs text-gray-500">Klik untuk buka aplikasi pendukung</p>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-2 gap-4">
+      <!-- Kartu SIRAB -->
+      <div onclick="navigateTo('sirab')" class="app-card gradient-sirab rounded-2xl shadow-xl p-6 text-white">
+        <div class="flex items-start justify-between mb-4">
+          <div class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-4xl shadow-lg">💰</div>
+          <div class="text-xs bg-white/20 backdrop-blur px-3 py-1 rounded-full font-semibold">TERHUBUNG</div>
+        </div>
+        <h3 class="text-2xl font-extrabold mb-1">SIRAB</h3>
+        <p class="text-sm opacity-90 mb-4 font-medium">Sistem Informasi RAB Bengkel</p>
+        <div class="grid grid-cols-2 gap-2 mb-4">
+          <div class="bg-white/15 backdrop-blur rounded-lg p-2">
+            <div class="text-[10px] opacity-80">Fungsi</div>
+            <div class="text-xs font-bold">Perencanaan Anggaran</div>
+          </div>
+          <div class="bg-white/15 backdrop-blur rounded-lg p-2">
+            <div class="text-[10px] opacity-80">Output</div>
+            <div class="text-xs font-bold">Dokumen RAB</div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-white/20">
+          <div class="text-xs opacity-90">📊 <span id="sirabStat">0</span> item kebutuhan</div>
+          <div class="flex items-center gap-1 text-sm font-bold">
+            Buka Aplikasi <span>→</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kartu SIBENG -->
+      <div onclick="navigateTo('sibeng')" class="app-card gradient-sibeng rounded-2xl shadow-xl p-6 text-white">
+        <div class="flex items-start justify-between mb-4">
+          <div class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-4xl shadow-lg">📦</div>
+          <div class="text-xs bg-white/20 backdrop-blur px-3 py-1 rounded-full font-semibold">TERHUBUNG</div>
+        </div>
+        <h3 class="text-2xl font-extrabold mb-1">SIBENG</h3>
+        <p class="text-sm opacity-90 mb-4 font-medium">Sistem Inventaris Bengkel</p>
+        <div class="grid grid-cols-2 gap-2 mb-4">
+          <div class="bg-white/15 backdrop-blur rounded-lg p-2">
+            <div class="text-[10px] opacity-80">Fungsi</div>
+            <div class="text-xs font-bold">Pengelolaan Aset</div>
+          </div>
+          <div class="bg-white/15 backdrop-blur rounded-lg p-2">
+            <div class="text-[10px] opacity-80">Output</div>
+            <div class="text-xs font-bold">Kartu Inventaris</div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-white/20">
+          <div class="text-xs opacity-90">📦 <span id="sibengStat">0</span> item inventaris</div>
+          <div class="flex items-center gap-1 text-sm font-bold">
+            Buka Aplikasi <span>→</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info Alur Kerja -->
+    <div class="mt-4 bg-gradient-to-r from-rose-50 via-purple-50 to-indigo-50 rounded-2xl p-4 border border-purple-100">
+      <div class="flex items-center gap-3 flex-wrap">
+        <div class="text-sm font-bold text-gray-700">🔄 Alur Kerja:</div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs font-bold">💰 SIRAB</span>
+          <span class="text-gray-400">→</span>
+          <span class="text-xs text-gray-500">Ajukan Pembelian</span>
+          <span class="text-gray-400">→</span>
+          <span class="bg-teal-100 text-teal-700 px-3 py-1 rounded-full text-xs font-bold">📦 SIBENG</span>
+          <span class="text-gray-400">→</span>
+          <span class="text-xs text-gray-500">Catat Aset</span>
+          <span class="text-gray-400">→</span>
+          <span class="bg-rose-100 text-rose-700 px-3 py-1 rounded-full text-xs font-bold">📊 SILAKIN</span>
+          <span class="text-gray-400">→</span>
+          <span class="text-xs text-gray-500">Laporan Kinerja</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-3 gap-5 mb-6">
+    <!-- SCORE RING -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 card-hover text-center">
+      <h3 class="font-bold text-gray-800 mb-4">🎯 Skor Kinerja Keseluruhan</h3>
+      <div id="scoreRing" class="score-ring mx-auto mb-4" style="background: conic-gradient(#10b981 0deg, #e5e7eb 0deg);">
+        <div class="score-ring-content">
+          <div class="text-5xl font-extrabold text-gray-800" id="scoreValue">0</div>
+          <div class="text-xs text-gray-500 font-semibold">dari 100</div>
+        </div>
+      </div>
+      <div id="scoreLabel" class="text-lg font-bold text-gray-700">Belum ada data</div>
+      <p class="text-xs text-gray-500 mt-2">Periode: <span id="scorePeriode">-</span></p>
+    </div>
+
+    <!-- DETAIL SKOR -->
+    <div class="lg:col-span-2 bg-white rounded-2xl shadow-lg p-6">
+      <h3 class="font-bold text-gray-800 mb-4">📈 Rincian Skor per Aspek</h3>
+      <div id="scoreBreakdown" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white rounded-2xl shadow-lg card-hover p-5 relative overflow-hidden">
+      <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full gradient-rose opacity-20"></div>
+      <div class="relative">
+        <div class="stat-icon gradient-rose text-white mb-3">📦</div>
+        <div class="text-xs text-gray-500 font-semibold uppercase">Total Aset</div>
+        <div class="text-3xl font-extrabold text-gray-800 mt-1" id="statAset">0</div>
+        <div class="text-xs text-rose-600 mt-2 font-medium">dari SIBENG</div>
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl shadow-lg card-hover p-5 relative overflow-hidden">
+      <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full gradient-purple opacity-20"></div>
+      <div class="relative">
+        <div class="stat-icon gradient-purple text-white mb-3">💰</div>
+        <div class="text-xs text-gray-500 font-semibold uppercase">Anggaran</div>
+        <div class="text-lg font-extrabold text-gray-800 mt-1 leading-tight" id="statAnggaran">Rp 0</div>
+        <div class="text-xs text-purple-600 mt-2 font-medium">dari SIRAB</div>
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl shadow-lg card-hover p-5 relative overflow-hidden">
+      <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full gradient-teal opacity-20"></div>
+      <div class="relative">
+        <div class="stat-icon gradient-teal text-white mb-3">🤝</div>
+        <div class="text-xs text-gray-500 font-semibold uppercase">Peminjaman</div>
+        <div class="text-3xl font-extrabold text-gray-800 mt-1" id="statPinjam">0</div>
+        <div class="text-xs text-teal-600 mt-2 font-medium">transaksi</div>
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl shadow-lg card-hover p-5 relative overflow-hidden">
+      <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full gradient-amber opacity-20"></div>
+      <div class="relative">
+        <div class="stat-icon gradient-amber text-white mb-3">📚</div>
+        <div class="text-xs text-gray-500 font-semibold uppercase">Kegiatan</div>
+        <div class="text-3xl font-extrabold text-gray-800 mt-1" id="statKegiatan">0</div>
+        <div class="text-xs text-amber-600 mt-2 font-medium">praktek tercatat</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-4">
+    <div class="bg-white rounded-2xl shadow-lg p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-gray-800 text-lg">✅ Pencapaian Periode Ini</h3>
+        <div class="w-10 h-10 rounded-xl gradient-emerald flex items-center justify-center text-white text-xl">🏆</div>
+      </div>
+      <div id="listPencapaian" class="space-y-2"></div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-lg p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-gray-800 text-lg">⚠️ Area Perlu Perhatian</h3>
+        <div class="w-10 h-10 rounded-xl gradient-rose flex items-center justify-center text-white text-xl">🚨</div>
+      </div>
+      <div id="listPerhatian" class="space-y-2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- INTEGRASI DATA -->
+<section id="tab-integrasi" class="tab-content hidden fade-in">
+  <div class="mb-6">
+    <h2 class="text-3xl font-extrabold text-gray-800">Data dari SIRAB & SIBENG</h2>
+    <p class="text-gray-500 text-sm mt-1">Data otomatis ditarik dari aplikasi SIRAB & SIBENG yang terpasang di browser yang sama</p>
+  </div>
+
+  <div id="integrasiStatus" class="mb-5"></div>
+
+  <div class="grid lg:grid-cols-2 gap-5">
+    <div class="bg-white rounded-2xl shadow-lg p-6">
+      <div class="flex items-center gap-3 mb-5 pb-4 border-b">
+        <div class="w-12 h-12 rounded-xl gradient-purple flex items-center justify-center text-2xl text-white">💰</div>
+        <div>
+          <h3 class="font-bold text-gray-800 text-lg">Data SIRAB (RAB)</h3>
+          <p class="text-xs text-gray-500">Perencanaan & anggaran</p>
+        </div>
+      </div>
+      <div id="dataSirab"></div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-lg p-6">
+      <div class="flex items-center gap-3 mb-5 pb-4 border-b">
+        <div class="w-12 h-12 rounded-xl gradient-teal flex items-center justify-center text-2xl text-white">📦</div>
+        <div>
+          <h3 class="font-bold text-gray-800 text-lg">Data SIBENG (Inventaris)</h3>
+          <p class="text-xs text-gray-500">Aset & pergerakan</p>
+        </div>
+      </div>
+      <div id="dataSibeng"></div>
+    </div>
+  </div>
+
+  <div class="mt-5 bg-gradient-to-r from-rose-50 to-purple-50 rounded-2xl p-5 border border-rose-100">
+    <div class="flex items-start gap-3">
+      <div class="text-3xl">💡</div>
+      <div class="text-sm text-gray-700">
+        <strong class="block mb-1">Cara Kerja Integrasi:</strong>
+        <ul class="list-disc ml-4 space-y-1 text-xs">
+          <li>Aplikasi ini membaca data dari <code class="bg-white px-1 rounded">sirab_db</code> dan <code class="bg-white px-1 rounded">sibeng_db</code> di browser</li>
+          <li>Pastikan SIRAB & SIBENG sudah pernah dibuka di browser yang sama</li>
+          <li>Data akan otomatis ter-update setiap kali dashboard SILAKIN dibuka</li>
+          <li>Jika data belum ada, silakan buka SIRAB/SIBENG terlebih dahulu via kartu di Dashboard</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KEGIATAN PRAKTEK -->
+<section id="tab-kegiatan" class="tab-content hidden fade-in">
+  <div class="flex flex-wrap justify-between items-center mb-6 gap-3">
+    <div>
+      <h2 class="text-3xl font-extrabold text-gray-800">Kegiatan Praktek</h2>
+      <p class="text-gray-500 text-sm mt-1">Catat realisasi kegiatan praktek di bengkel</p>
+    </div>
+    <button onclick="openKegiatanModal()" class="btn btn-primary px-5 py-3 rounded-xl font-semibold flex items-center gap-2">
+      <span class="text-xl">+</span> Tambah Kegiatan
+    </button>
+  </div>
+  <div id="kegiatanContainer"></div>
+</section>
+
+<!-- KERJASAMA DU/DI -->
+<section id="tab-kerjasama" class="tab-content hidden fade-in">
+  <div class="flex flex-wrap justify-between items-center mb-6 gap-3">
+    <div>
+      <h2 class="text-3xl font-extrabold text-gray-800">Kerjasama DU/DI</h2>
+      <p class="text-gray-500 text-sm mt-1">Catat industri mitra & aktivitas kerjasama</p>
+    </div>
+    <button onclick="openKerjasamaModal()" class="btn btn-primary px-5 py-3 rounded-xl font-semibold flex items-center gap-2">
+      <span class="text-xl">+</span> Tambah Kerjasama
+    </button>
+  </div>
+  <div id="kerjasamaContainer"></div>
+</section>
+
+<!-- PRESTASI -->
+<section id="tab-prestasi" class="tab-content hidden fade-in">
+  <div class="flex flex-wrap justify-between items-center mb-6 gap-3">
+    <div>
+      <h2 class="text-3xl font-extrabold text-gray-800">Prestasi & Pengembangan</h2>
+      <p class="text-gray-500 text-sm mt-1">Prestasi siswa/guru & sertifikasi kompetensi</p>
+    </div>
+    <button onclick="openPrestasiModal()" class="btn btn-primary px-5 py-3 rounded-xl font-semibold flex items-center gap-2">
+      <span class="text-xl">+</span> Tambah Prestasi
+    </button>
+  </div>
+  <div id="prestasiContainer"></div>
+</section>
+
+<!-- KENDALA -->
+<section id="tab-kendala" class="tab-content hidden fade-in">
+  <div class="flex flex-wrap justify-between items-center mb-6 gap-3">
+    <div>
+      <h2 class="text-3xl font-extrabold text-gray-800">Kendala & Solusi</h2>
+      <p class="text-gray-500 text-sm mt-1">Catatan masalah & tindak lanjut</p>
+    </div>
+    <button onclick="openKendalaModal()" class="btn btn-primary px-5 py-3 rounded-xl font-semibold flex items-center gap-2">
+      <span class="text-xl">+</span> Tambah Kendala
+    </button>
+  </div>
+  <div id="kendalaContainer"></div>
+</section>
+
+<!-- LAPORAN -->
+<section id="tab-laporan" class="tab-content hidden fade-in">
+  <div class="mb-6">
+    <h2 class="text-3xl font-extrabold text-gray-800">Laporan Kinerja Kepala Bengkel</h2>
+    <p class="text-gray-500 text-sm mt-1">Generator laporan otomatis lengkap 9 bab</p>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-lg p-6 mb-5 no-print">
+    <h3 class="font-bold text-gray-800 mb-4">📋 Konfigurasi Laporan</h3>
+    <div class="grid md:grid-cols-3 gap-4">
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Periode Laporan</label>
+        <select id="lapPeriode" class="input-field w-full rounded-lg px-3 py-2 text-sm">
+          <option value="bulanan">Bulanan</option>
+          <option value="semester" selected>Semester</option>
+          <option value="tahunan">Tahunan</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Bulan / Semester</label>
+        <select id="lapBulan" class="input-field w-full rounded-lg px-3 py-2 text-sm"></select>
+      </div>
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Tahun</label>
+        <input type="number" id="lapTahun" class="input-field w-full rounded-lg px-3 py-2 text-sm" value="2026">
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-2 mt-5">
+      <button onclick="generateLaporan()" class="btn btn-primary px-5 py-2.5 rounded-xl font-semibold">📄 Generate Laporan</button>
+      <button onclick="exportExcel()" class="btn btn-success px-5 py-2.5 rounded-xl font-semibold">📊 Export Excel</button>
+      <button onclick="window.print()" class="btn bg-gray-700 hover:bg-gray-800 text-white px-5 py-2.5 rounded-xl font-semibold">🖨️ Cetak / PDF</button>
+    </div>
+  </div>
+
+  <div id="laporanArea" class="print-area bg-white rounded-2xl shadow-xl p-6 md:p-10">
+    <div class="empty-state">
+      <div class="empty-state-icon">📄</div>
+      <h3 class="text-xl font-bold text-gray-700 mb-2">Belum Ada Laporan</h3>
+      <p class="text-gray-500">Atur periode & klik "Generate Laporan"</p>
+    </div>
+  </div>
+</section>
+
+<!-- PENGATURAN -->
+<section id="tab-pengaturan" class="tab-content hidden fade-in">
+  <div class="mb-6">
+    <h2 class="text-3xl font-extrabold text-gray-800">Pengaturan</h2>
+    <p class="text-gray-500 text-sm mt-1">Identitas & konfigurasi aplikasi</p>
+  </div>
+  <div class="grid lg:grid-cols-2 gap-5">
+    <div class="bg-white rounded-2xl shadow-lg p-6">
+      <div class="flex items-center gap-3 mb-5 pb-4 border-b">
+        <div class="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center text-2xl text-white">🏫</div>
+        <div>
+          <h3 class="font-bold text-gray-800 text-lg">Identitas</h3>
+          <p class="text-xs text-gray-500">Untuk kop laporan</p>
+        </div>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="text-xs text-gray-600 font-semibold mb-1 block">Nama Sekolah</label>
+          <input type="text" id="setSekolah" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+        </div>
+        <div>
+          <label class="text-xs text-gray-600 font-semibold mb-1 block">Nama Bengkel</label>
+          <input type="text" id="setBengkel" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+        </div>
+        <div>
+          <label class="text-xs text-gray-600 font-semibold mb-1 block">Kepala Bengkel</label>
+          <input type="text" id="setKepala" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+        </div>
+        <div>
+          <label class="text-xs text-gray-600 font-semibold mb-1 block">NIP</label>
+          <input type="text" id="setNIP" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+        </div>
+        <div>
+          <label class="text-xs text-gray-600 font-semibold mb-1 block">Kepala Sekolah</label>
+          <input type="text" id="setKepsek" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+        </div>
+        <div>
+          <label class="text-xs text-gray-600 font-semibold mb-1 block">NIP Kepsek</label>
+          <input type="text" id="setNIPKepsek" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+        </div>
+        <button onclick="saveSettings()" class="btn btn-primary w-full py-3 rounded-xl font-semibold">💾 Simpan</button>
+      </div>
+    </div>
+
+    <!-- 🆕 PENGATURAN PATH APLIKASI -->
+    <div class="bg-white rounded-2xl shadow-lg p-6">
+      <div class="flex items-center gap-3 mb-5 pb-4 border-b">
+        <div class="w-12 h-12 rounded-xl gradient-indigo flex items-center justify-center text-2xl text-white">🔗</div>
+        <div>
+          <h3 class="font-bold text-gray-800 text-lg">Path Aplikasi Terkait</h3>
+          <p class="text-xs text-gray-500">Lokasi file SIRAB & SIBENG</p>
+        </div>
+      </div>
+      <div class="space-y-4">
+        <div class="p-3 bg-purple-50 rounded-lg border border-purple-100">
+          <label class="text-xs text-purple-700 font-bold mb-1 block">💰 Path File SIRAB</label>
+          <input type="text" id="setPathSirab" class="input-field w-full rounded-lg px-3 py-2.5 text-sm font-mono" placeholder="sirab.html">
+          <p class="text-[10px] text-purple-600 mt-1">Default: <code>sirab.html</code> (di folder yang sama)</p>
+        </div>
+        <div class="p-3 bg-teal-50 rounded-lg border border-teal-100">
+          <label class="text-xs text-teal-700 font-bold mb-1 block">📦 Path File SIBENG</label>
+          <input type="text" id="setPathSibeng" class="input-field w-full rounded-lg px-3 py-2.5 text-sm font-mono" placeholder="sibeng.html">
+          <p class="text-[10px] text-teal-600 mt-1">Default: <code>sibeng.html</code> (di folder yang sama)</p>
+        </div>
+        <div class="p-3 bg-amber-50 rounded-lg border border-amber-100">
+          <div class="flex items-start gap-2">
+            <div class="text-xl">💡</div>
+            <div class="text-xs text-amber-900">
+              <strong class="block mb-1">Tips:</strong>
+              <ul class="list-disc ml-3 space-y-1">
+                <li>Simpan 3 file dalam 1 folder agar navigasi otomatis jalan</li>
+                <li>Contoh: <code class="bg-white px-1 rounded">C:/Bengkel/sirab.html</code>, <code class="bg-white px-1 rounded">sibeng.html</code>, <code class="bg-white px-1 rounded">silakin.html</code></li>
+                <li>Jika file di folder berbeda, gunakan path relatif: <code class="bg-white px-1 rounded">../sirab/sirab.html</code></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-lg p-6 lg:col-span-2">
+      <div class="flex items-center gap-3 mb-5 pb-4 border-b">
+        <div class="w-12 h-12 rounded-xl gradient-emerald flex items-center justify-center text-2xl text-white">💾</div>
+        <div>
+          <h3 class="font-bold text-gray-800 text-lg">Backup & Restore</h3>
+          <p class="text-xs text-gray-500">Amankan data SILAKIN</p>
+        </div>
+      </div>
+      <div class="grid md:grid-cols-3 gap-3">
+        <button onclick="exportJSON()" class="btn btn-success py-3 rounded-xl font-semibold flex items-center justify-center gap-2">📥 Download Backup</button>
+        <label class="btn btn-warning py-3 rounded-xl font-semibold cursor-pointer flex items-center justify-center gap-2">
+          📤 Restore dari File
+          <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+        </label>
+        <button onclick="resetAll()" class="btn btn-danger py-3 rounded-xl font-semibold flex items-center justify-center gap-2">🗑️ Hapus Semua Data</button>
+      </div>
+
+      <div class="mt-5 p-4 bg-gradient-to-br from-rose-50 to-purple-50 rounded-xl border border-rose-100">
+        <div class="flex items-start gap-3">
+          <div class="text-2xl">💡</div>
+          <div class="text-xs text-gray-700">
+            <strong class="block mb-1">Ekosistem Aplikasi:</strong>
+            <ul class="space-y-1 list-disc ml-3">
+              <li><strong>SIRAB</strong> → Perencanaan RAB (💰 ungu)</li>
+              <li><strong>SIBENG</strong> → Inventaris Bengkel (📦 teal)</li>
+              <li><strong>SILAKIN</strong> → Laporan Kinerja (📊 rose) — aplikasi ini</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- MODAL KEGIATAN -->
+<div id="modalKegiatan" class="modal">
+  <div class="modal-backdrop" onclick="closeModal('modalKegiatan')"></div>
+  <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 relative">
+    <div class="flex items-center gap-3 mb-5 pb-4 border-b">
+      <div class="w-12 h-12 rounded-xl gradient-teal flex items-center justify-center text-2xl text-white">📚</div>
+      <div>
+        <h3 class="text-xl font-bold text-gray-800" id="judulKegiatan">Tambah Kegiatan</h3>
+        <p class="text-xs text-gray-500">Kegiatan praktek di bengkel</p>
+      </div>
+    </div>
+    <input type="hidden" id="kegId">
+    <div class="space-y-4">
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Nama Kegiatan <span class="text-red-500">*</span></label>
+        <input type="text" id="kegNama" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="Praktek Engine Tune Up">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs text-gray-600 font-semibold mb-1 block">Tanggal <span class="text-red-500">*</span></label>
+          <input type="date" id="kegTanggal" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+        </div>
+        <div>
+          <label class="text-xs text-gray-600 font-semibold mb-1 block">Durasi (jam)</label>
+          <input type="number" id="kegDurasi" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" min="0" value="4">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs text-gray-600 font-semibold mb-1 block">Kelas / Rombel</label>
+          <input type="text" id="kegKelas" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="XI TKR 1">
+        </div>
+        <div>
+          <label class="text-xs text-gray-600 font-semibold mb-1 block">Jumlah Siswa</label>
+          <input type="number" id="kegSiswa" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" min="0" value="0">
+        </div>
+      </div>
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Instruktur / Guru</label>
+        <input type="text" id="kegGuru" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+      </div>
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Status</label>
+        <select id="kegStatus" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+          <option value="Terlaksana">✅ Terlaksana</option>
+          <option value="Dijadwalkan">📅 Dijadwalkan</option>
+          <option value="Dibatalkan">❌ Dibatalkan</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Keterangan</label>
+        <textarea id="kegKet" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 mt-6">
+      <button onclick="closeModal('modalKegiatan')" class="btn px-5 py-2.5 border-2 border-gray-200 rounded-xl font-semibold">Batal</button>
+      <button onclick="saveKegiatan()" class="btn btn-primary px-5 py-2.5 rounded-xl font-semibold">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KERJASAMA -->
+<div id="modalKerjasama" class="modal">
+  <div class="modal-backdrop" onclick="closeModal('modalKerjasama')"></div>
+  <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 relative">
+    <div class="flex items-center gap-3 mb-5 pb-4 border-b">
+      <div class="w-12 h-12 rounded-xl gradient-amber flex items-center justify-center text-2xl text-white">🏭</div>
+      <div>
+        <h3 class="text-xl font-bold text-gray-800" id="judulKerjasama">Tambah Kerjasama</h3>
+        <p class="text-xs text-gray-500">Industri mitra (DU/DI)</p>
+      </div>
+    </div>
+    <input type="hidden" id="ksId">
+    <div class="space-y-4">
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Nama Industri / Mitra <span class="text-red-500">*</span></label>
+        <input type="text" id="ksNama" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="PT Astra International">
+      </div>
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Jenis Kerjasama</label>
+        <select id="ksJenis" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+          <option value="PKL">🎓 PKL / Magang</option>
+          <option value="Guest Teacher">👨‍🏫 Guru Tamu</option>
+          <option value="Bantuan Alat">🎁 Bantuan Alat</option>
+          <option value="Kurikulum">📚 Penyusunan Kurikulum</option>
+          <option value="Sertifikasi">📜 Sertifikasi Kompetensi</option>
+          <option value="Rekrutmen">💼 Rekrutmen Lulusan</option>
+          <option value="Lainnya">🔗 Lainnya</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs text-gray-600 font-semibold mb-1 block">Tanggal Mulai</label>
+          <input type="date" id="ksMulai" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+        </div>
+        <div>
+          <label class="text-xs text-gray-600 font-semibold mb-1 block">Tanggal Selesai</label>
+          <input type="date" id="ksSelesai" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+        </div>
+      </div>
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Jumlah Siswa Terlibat</label>
+        <input type="number" id="ksSiswa" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" min="0" value="0">
+      </div>
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Keterangan</label>
+        <textarea id="ksKet" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 mt-6">
+      <button onclick="closeModal('modalKerjasama')" class="btn px-5 py-2.5 border-2 border-gray-200 rounded-xl font-semibold">Batal</button>
+      <button onclick="saveKerjasama()" class="btn btn-primary px-5 py-2.5 rounded-xl font-semibold">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PRESTASI -->
+<div id="modalPrestasi" class="modal">
+  <div class="modal-backdrop" onclick="closeModal('modalPrestasi')"></div>
+  <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 relative">
+    <div class="flex items-center gap-3 mb-5 pb-4 border-b">
+      <div class="w-12 h-12 rounded-xl gradient-amber flex items-center justify-center text-2xl text-white">🏆</div>
+      <div>
+        <h3 class="text-xl font-bold text-gray-800" id="judulPrestasi">Tambah Prestasi</h3>
+        <p class="text-xs text-gray-500">Prestasi & sertifikasi</p>
+      </div>
+    </div>
+    <input type="hidden" id="prId">
+    <div class="space-y-4">
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Jenis</label>
+        <select id="prJenis" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+          <option value="Lomba Siswa">🏅 Lomba Kompetensi Siswa</option>
+          <option value="Lomba Guru">👨‍🏫 Lomba / Inovasi Guru</option>
+          <option value="Sertifikasi">📜 Sertifikasi Kompetensi</option>
+          <option value="Pelatihan">🎓 Pelatihan / Workshop</option>
+          <option value="Lainnya">🔗 Lainnya</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Nama Prestasi / Kegiatan <span class="text-red-500">*</span></label>
+        <input type="text" id="prNama" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="Juara 1 LKS Tingkat Provinsi">
+      </div>
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Nama Peserta</label>
+        <input type="text" id="prPeserta" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="Nama siswa/guru">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs text-gray-600 font-semibold mb-1 block">Tanggal</label>
+          <input type="date" id="prTanggal" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+        </div>
+        <div>
+          <label class="text-xs text-gray-600 font-semibold mb-1 block">Tingkat</label>
+          <select id="prTingkat" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+            <option value="Sekolah">Sekolah</option>
+            <option value="Kabupaten">Kabupaten</option>
+            <option value="Provinsi">Provinsi</option>
+            <option value="Nasional">Nasional</option>
+            <option value="Internasional">Internasional</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Peringkat / Hasil</label>
+        <input type="text" id="prHasil" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="Juara 1 / Lulus / dll">
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 mt-6">
+      <button onclick="closeModal('modalPrestasi')" class="btn px-5 py-2.5 border-2 border-gray-200 rounded-xl font-semibold">Batal</button>
+      <button onclick="savePrestasi()" class="btn btn-primary px-5 py-2.5 rounded-xl font-semibold">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KENDALA -->
+<div id="modalKendala" class="modal">
+  <div class="modal-backdrop" onclick="closeModal('modalKendala')"></div>
+  <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 relative">
+    <div class="flex items-center gap-3 mb-5 pb-4 border-b">
+      <div class="w-12 h-12 rounded-xl gradient-rose flex items-center justify-center text-2xl text-white">⚠️</div>
+      <div>
+        <h3 class="text-xl font-bold text-gray-800" id="judulKendala">Tambah Kendala</h3>
+        <p class="text-xs text-gray-500">Masalah & tindak lanjut</p>
+      </div>
+    </div>
+    <input type="hidden" id="kdId">
+    <div class="space-y-4">
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Judul Kendala <span class="text-red-500">*</span></label>
+        <input type="text" id="kdJudul" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="Kerusakan kompresor utama">
+      </div>
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Kategori</label>
+        <select id="kdKategori" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+          <option value="Alat Rusak">🔧 Alat Rusak</option>
+          <option value="Kekurangan Bahan">📦 Kekurangan Bahan</option>
+          <option value="Infrastruktur">🏗️ Infrastruktur</option>
+          <option value="SDM">👥 SDM</option>
+          <option value="Administrasi">📋 Administrasi</option>
+          <option value="Lainnya">🔗 Lainnya</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Tanggal Terjadi</label>
+        <input type="date" id="kdTanggal" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+      </div>
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Deskripsi Masalah</label>
+        <textarea id="kdDesk" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" rows="2"></textarea>
+      </div>
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Solusi / Tindak Lanjut</label>
+        <textarea id="kdSolusi" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" rows="2"></textarea>
+      </div>
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Status</label>
+        <select id="kdStatus" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+          <option value="Belum Ditangani">⚠️ Belum Ditangani</option>
+          <option value="Dalam Proses">🔄 Dalam Proses</option>
+          <option value="Selesai">✅ Selesai</option>
+        </select>
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 mt-6">
+      <button onclick="closeModal('modalKendala')" class="btn px-5 py-2.5 border-2 border-gray-200 rounded-xl font-semibold">Batal</button>
+      <button onclick="saveKendala()" class="btn btn-primary px-5 py-2.5 rounded-xl font-semibold">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<footer class="text-center text-xs text-gray-500 py-8 no-print">
+  <div class="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow">
+    <span>© 2026</span> <span class="font-bold text-gray-700">SMKN 2 Dompu</span> <span>• SILAKIN v1.1</span>
+  </div>
+</footer>
+
+<script>
+// ==================== TOAST ====================
+function toast(msg, type = 'success') {
+  const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.innerHTML = `<span class="text-2xl">${icons[type]}</span><span>${msg}</span>`;
+  document.body.appendChild(t);
+  setTimeout(() => { t.classList.add('hide'); setTimeout(() => t.remove(), 300); }, 3000);
+}
+
+// ==================== DATA LAYER ====================
+let DB = {
+  settings: { sekolah: 'SMKN 2 DOMPU', bengkel: 'Unit Produksi Bengkel', kepala: '', nip: '', kepsek: '', nipKepsek: '', pathSirab: 'sirab.html', pathSibeng: 'sibeng.html' },
+  kegiatan: [],
+  kerjasama: [],
+  prestasi: [],
+  kendala: []
+};
+let SIRAB = null, SIBENG = null;
+
+function loadDB() {
+  const saved = localStorage.getItem('silakin_db');
+  if (saved) { try { DB = JSON.parse(saved); } catch(e) {} }
+  DB.settings = DB.settings || {};
+  DB.settings.pathSirab = DB.settings.pathSirab || 'sirab.html';
+  DB.settings.pathSibeng = DB.settings.pathSibeng || 'sibeng.html';
+  DB.kegiatan = DB.kegiatan || [];
+  DB.kerjasama = DB.kerjasama || [];
+  DB.prestasi = DB.prestasi || [];
+  DB.kendala = DB.kendala || [];
+  try {
+    const s1 = localStorage.getItem('sirab_db');
+    if (s1) SIRAB = JSON.parse(s1);
+  } catch(e) {}
+  try {
+    const s2 = localStorage.getItem('sibeng_db');
+    if (s2) SIBENG = JSON.parse(s2);
+  } catch(e) {}
+}
+function saveDB() { localStorage.setItem('silakin_db', JSON.stringify(DB)); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function rp(n) { return 'Rp ' + (Number(n)||0).toLocaleString('id-ID'); }
+function tgl(s) { if (!s) return '-'; const d = new Date(s); return d.toLocaleDateString('id-ID', {day:'numeric',month:'short',year:'numeric'}); }
+
+// ==================== 🆕 NAVIGASI APLIKASI ====================
+function navigateTo(app) {
+  let path = '';
+  if (app === 'sirab') {
+    path = DB.settings.pathSirab || 'sirab.html';
+  } else if (app === 'sibeng') {
+    path = DB.settings.pathSibeng || 'sibeng.html';
+  }
+  // Buka di tab baru
+  window.open(path, '_blank');
+  toast(`Membuka ${app.toUpperCase()}...`, 'info');
+}
+
+// ==================== TAB NAVIGATION ====================
+function showTab(name) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+  const tab = document.getElementById('tab-' + name);
+  tab.classList.remove('hidden');
+  tab.classList.remove('fade-in'); void tab.offsetWidth; tab.classList.add('fade-in');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-tab="${name}"]`).classList.add('active');
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'integrasi') renderIntegrasi();
+  if (name === 'kegiatan') renderKegiatan();
+  if (name === 'kerjasama') renderKerjasama();
+  if (name === 'prestasi') renderPrestasi();
+  if (name === 'kendala') renderKendala();
+  if (name === 'pengaturan') loadSettingsForm();
+}
+
+// ==================== SCORING SYSTEM ====================
+function calculateScores() {
+  const scores = {};
+  let invScore = 50;
+  if (SIBENG && SIBENG.items && SIBENG.items.length > 0) {
+    const total = SIBENG.items.length;
+    const rusak = SIBENG.items.reduce((s,it) => s + (it.jumlahRusak||0), 0);
+    const totalStok = SIBENG.items.reduce((s,it) => s + it.jumlah, 0);
+    const rasioRusak = totalStok > 0 ? rusak / totalStok : 0;
+    invScore = Math.max(0, Math.min(100, 100 - (rasioRusak * 200)));
+    if (total >= 20) invScore = Math.min(100, invScore + 10);
+    if (SIBENG.lokasi && SIBENG.lokasi.length >= 3) invScore = Math.min(100, invScore + 5);
+  } else { invScore = 0; }
+  scores.inventaris = { nama: 'Pengelolaan Inventaris', skor: Math.round(invScore), bobot: 20, sumber: 'SIBENG' };
+
+  let angScore = 0;
+  if (SIRAB && SIRAB.kebutuhan && SIRAB.kebutuhan.length > 0) {
+    const total = SIRAB.kebutuhan.length;
+    const tinggi = SIRAB.kebutuhan.filter(k => k.prioritas === 'Tinggi').length;
+    angScore = Math.min(100, 50 + (total * 2));
+    if (tinggi >= 5) angScore = Math.min(100, angScore + 10);
+    if (SIRAB.jurusan && SIRAB.jurusan.length >= 2) angScore = Math.min(100, angScore + 10);
+  }
+  scores.anggaran = { nama: 'Perencanaan Anggaran', skor: Math.round(angScore), bobot: 20, sumber: 'SIRAB' };
+
+  let manScore = 0;
+  const totalPinjam = SIBENG?.loans?.length || 0;
+  const totalKeg = DB.kegiatan.length;
+  manScore = Math.min(100, (totalPinjam * 3) + (totalKeg * 5));
+  scores.pemanfaatan = { nama: 'Pemanfaatan Bengkel', skor: Math.round(manScore), bobot: 20, sumber: 'SIBENG + Kegiatan' };
+
+  let rawScore = 50;
+  if (SIBENG && SIBENG.items && SIBENG.items.length > 0) {
+    const baik = SIBENG.items.filter(it => it.kondisi === 'Baik').length;
+    const total = SIBENG.items.length;
+    rawScore = (baik / total) * 100;
+    const perbaikan = (SIBENG.movements || []).filter(m => m.jenis === 'perbaikan').length;
+    rawScore = Math.min(100, rawScore + (perbaikan * 3));
+  } else { rawScore = 0; }
+  scores.perawatan = { nama: 'Perawatan & Pemeliharaan', skor: Math.round(rawScore), bobot: 15, sumber: 'SIBENG' };
+
+  let ksScore = Math.min(100, DB.kerjasama.length * 20);
+  scores.kerjasama = { nama: 'Kerjasama DU/DI', skor: Math.round(ksScore), bobot: 10, sumber: 'Input Manual' };
+
+  let prScore = Math.min(100, DB.prestasi.length * 15);
+  scores.prestasi = { nama: 'Prestasi & Pengembangan', skor: Math.round(prScore), bobot: 10, sumber: 'Input Manual' };
+
+  let admScore = 0;
+  if (DB.settings.kepala) admScore += 20;
+  if (DB.settings.sekolah) admScore += 20;
+  if (DB.kegiatan.length > 0) admScore += 20;
+  if (DB.kendala.length > 0) admScore += 20;
+  if (SIRAB && SIRAB.kebutuhan?.length > 0) admScore += 20;
+  scores.administrasi = { nama: 'Administrasi', skor: Math.round(admScore), bobot: 5, sumber: 'Kelengkapan Data' };
+
+  let total = 0;
+  Object.values(scores).forEach(s => total += s.skor * s.bobot / 100);
+  scores.total = Math.round(total);
+  return scores;
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard() {
+  // 🆕 Update statistik di kartu aplikasi
+  document.getElementById('sirabStat').textContent = SIRAB?.kebutuhan?.length || 0;
+  document.getElementById('sibengStat').textContent = SIBENG?.items?.length || 0;
+
+  const scores = calculateScores();
+  const score = scores.total;
+  const deg = (score / 100) * 360;
+  let color = '#10b981';
+  let label = 'Sangat Baik';
+  if (score < 60) { color = '#e11d48'; label = 'Perlu Peningkatan'; }
+  else if (score < 75) { color = '#f59e0b'; label = 'Cukup'; }
+  else if (score < 85) { color = '#3b82f6'; label = 'Baik'; }
+  document.getElementById('scoreRing').style.background = `conic-gradient(${color} ${deg}deg, #e5e7eb ${deg}deg)`;
+  document.getElementById('scoreValue').textContent = score;
+  document.getElementById('scoreLabel').textContent = label;
+  document.getElementById('scoreLabel').style.color = color;
+  document.getElementById('scorePeriode').textContent = DB.settings.bengkel || '-';
+
+  const breakdown = document.getElementById('scoreBreakdown');
+  const entries = Object.entries(scores).filter(([k]) => k !== 'total');
+  breakdown.innerHTML = entries.map(([key, s]) => {
+    const barColor = s.skor >= 85 ? 'gradient-emerald' : (s.skor >= 70 ? 'gradient-teal' : (s.skor >= 50 ? 'gradient-amber' : 'gradient-rose'));
+    return `<div>
+      <div class="flex justify-between items-center mb-1">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-semibold text-gray-700">${s.nama}</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">${s.sumber}</span>
+        </div>
+        <div class="text-sm font-bold text-gray-800">${s.skor}/100 <span class="text-xs text-gray-500 font-normal">(bobot ${s.bobot}%)</span></div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill ${barColor}" style="width:${s.skor}%"></div></div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('statAset').textContent = SIBENG?.items?.length || 0;
+  const totalAnggaran = (SIRAB?.kebutuhan || []).reduce((s,k) => s + k.jumlah * k.hargaSatuan, 0);
+  document.getElementById('statAnggaran').textContent = rp(totalAnggaran);
+  document.getElementById('statPinjam').textContent = SIBENG?.loans?.length || 0;
+  document.getElementById('statKegiatan').textContent = DB.kegiatan.length;
+
+  const pencapaian = [];
+  if ((SIBENG?.items?.length || 0) > 0) pencapaian.push({ ikon: '✅', teks: `Inventaris tercatat: ${SIBENG.items.length} item` });
+  if ((SIRAB?.kebutuhan?.length || 0) > 0) pencapaian.push({ ikon: '✅', teks: `RAB tersusun: ${SIRAB.kebutuhan.length} item kebutuhan` });
+  if (DB.kegiatan.length > 0) pencapaian.push({ ikon: '✅', teks: `${DB.kegiatan.length} kegiatan praktek terlaksana` });
+  if (DB.kerjasama.length > 0) pencapaian.push({ ikon: '✅', teks: `${DB.kerjasama.length} kerjasama DU/DI aktif` });
+  if (DB.prestasi.length > 0) pencapaian.push({ ikon: '✅', teks: `${DB.prestasi.length} prestasi diraih` });
+  const aktifLoan = (SIBENG?.loans || []).filter(l => l.status !== 'Dikembalikan').length;
+  if (aktifLoan === 0 && (SIBENG?.loans?.length || 0) > 0) pencapaian.push({ ikon: '✅', teks: 'Semua alat sudah dikembalikan' });
+
+  const elP = document.getElementById('listPencapaian');
+  elP.innerHTML = pencapaian.length === 0
+    ? '<p class="text-gray-500 italic text-sm text-center py-6">Belum ada pencapaian tercatat</p>'
+    : pencapaian.map(p => `<div class="flex items-center gap-3 p-3 rounded-xl bg-green-50 border border-green-100">
+        <div class="text-xl">${p.ikon}</div>
+        <div class="text-sm text-gray-700 flex-1">${p.teks}</div>
+      </div>`).join('');
+
+  const perhatian = [];
+  if (!SIRAB) perhatian.push({ ikon: '⚠️', teks: 'Data SIRAB belum terhubung — <button onclick="navigateTo(\'sirab\')" class="underline font-semibold">buka SIRAB</button>' });
+  if (!SIBENG) perhatian.push({ ikon: '⚠️', teks: 'Data SIBENG belum terhubung — <button onclick="navigateTo(\'sibeng\')" class="underline font-semibold">buka SIBENG</button>' });
+  const lowStock = (SIBENG?.items || []).filter(it => it.stokMinimum > 0 && (it.jumlah - (it.jumlahRusak||0)) <= it.stokMinimum);
+  if (lowStock.length > 0) perhatian.push({ ikon: '📦', teks: `${lowStock.length} barang dengan stok rendah` });
+  const terlambat = (SIBENG?.loans || []).filter(l => l.status === 'Terlambat');
+  if (terlambat.length > 0) perhatian.push({ ikon: '⏰', teks: `${terlambat.length} peminjaman terlambat` });
+  const kendalaAktif = DB.kendala.filter(k => k.status !== 'Selesai');
+  if (kendalaAktif.length > 0) perhatian.push({ ikon: '⚠️', teks: `${kendalaAktif.length} kendala belum selesai` });
+  if (DB.kegiatan.length === 0) perhatian.push({ ikon: '📚', teks: 'Belum ada kegiatan praktek tercatat' });
+
+  const elA = document.getElementById('listPerhatian');
+  elA.innerHTML = perhatian.length === 0
+    ? '<p class="text-gray-500 italic text-sm text-center py-6">✅ Tidak ada area perlu perhatian</p>'
+    : perhatian.map(p => `<div class="flex items-center gap-3 p-3 rounded-xl bg-rose-50 border border-rose-100">
+        <div class="text-xl">${p.ikon}</div>
+        <div class="text-sm text-gray-700 flex-1">${p.teks}</div>
+      </div>`).join('');
+}
+
+// ==================== INTEGRASI ====================
+function renderIntegrasi() {
+  const status = document.getElementById('integrasiStatus');
+  const alerts = [];
+  if (!SIRAB) alerts.push({ app: 'sirab', msg: 'Data SIRAB belum tersedia' });
+  if (!SIBENG) alerts.push({ app: 'sibeng', msg: 'Data SIBENG belum tersedia' });
+  if (alerts.length > 0) {
+    status.innerHTML = `<div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-5">
+      <div class="flex items-start gap-3">
+        <div class="text-3xl">⚠️</div>
+        <div class="flex-1">
+          <h3 class="font-bold text-amber-900 mb-1">Data Tidak Lengkap</h3>
+          <ul class="list-disc ml-4 text-sm text-amber-800 space-y-1">
+            ${alerts.map(a => `<li>${a.msg} — <button onclick="navigateTo('${a.app}')" class="underline font-bold">Klik untuk buka</button></li>`).join('')}
+          </ul>
+          <p class="text-xs text-amber-700 mt-2">Buka aplikasi terkait, lalu refresh halaman ini</p>
+        </div>
+      </div>
+    </div>`;
+  } else {
+    status.innerHTML = `<div class="bg-green-50 border-2 border-green-200 rounded-2xl p-5">
+      <div class="flex items-start gap-3">
+        <div class="text-3xl">✅</div>
+        <div>
+          <h3 class="font-bold text-green-900 mb-1">Semua Data Terhubung</h3>
+          <p class="text-sm text-green-800">Data SIRAB & SIBENG berhasil dibaca dari browser ini</p>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  const elSirab = document.getElementById('dataSirab');
+  if (!SIRAB || !SIRAB.kebutuhan || SIRAB.kebutuhan.length === 0) {
+    elSirab.innerHTML = `<div class="text-center py-6">
+      <p class="text-gray-500 italic text-sm mb-3">Tidak ada data SIRAB</p>
+      <button onclick="navigateTo('sirab')" class="btn btn-primary px-4 py-2 rounded-xl text-sm font-semibold">💰 Buka SIRAB</button>
+    </div>`;
+  } else {
+    const total = SIRAB.kebutuhan.reduce((s,k) => s + k.jumlah * k.hargaSatuan, 0);
+    const tinggi = SIRAB.kebutuhan.filter(k => k.prioritas === 'Tinggi').length;
+    elSirab.innerHTML = `<div class="space-y-2">
+      <div class="flex justify-between p-3 bg-purple-50 rounded-lg"><span class="text-sm">Jumlah Jurusan</span><strong>${SIRAB.jurusan?.length || 0}</strong></div>
+      <div class="flex justify-between p-3 bg-purple-50 rounded-lg"><span class="text-sm">Total Item Kebutuhan</span><strong>${SIRAB.kebutuhan.length}</strong></div>
+      <div class="flex justify-between p-3 bg-purple-50 rounded-lg"><span class="text-sm">Prioritas Tinggi</span><strong class="text-red-600">${tinggi}</strong></div>
+      <div class="flex justify-between p-3 bg-purple-50 rounded-lg"><span class="text-sm">Total Anggaran</span><strong class="text-green-700">${rp(total)}</strong></div>
+    </div>`;
+  }
+
+  const elSibeng = document.getElementById('dataSibeng');
+  if (!SIBENG || !SIBENG.items || SIBENG.items.length === 0) {
+    elSibeng.innerHTML = `<div class="text-center py-6">
+      <p class="text-gray-500 italic text-sm mb-3">Tidak ada data SIBENG</p>
+      <button onclick="navigateTo('sibeng')" class="btn btn-success px-4 py-2 rounded-xl text-sm font-semibold">📦 Buka SIBENG</button>
+    </div>`;
+  } else {
+    const total = SIBENG.items.length;
+    const nilai = SIBENG.items.reduce((s,it) => s + (it.hargaPerolehan||0) * it.jumlah, 0);
+    const rusak = SIBENG.items.reduce((s,it) => s + (it.jumlahRusak||0), 0);
+    const pinjam = (SIBENG.loans || []).filter(l => l.status !== 'Dikembalikan').length;
+    elSibeng.innerHTML = `<div class="space-y-2">
+      <div class="flex justify-between p-3 bg-teal-50 rounded-lg"><span class="text-sm">Total Item Inventaris</span><strong>${total}</strong></div>
+      <div class="flex justify-between p-3 bg-teal-50 rounded-lg"><span class="text-sm">Nilai Aset</span><strong class="text-green-700">${rp(nilai)}</strong></div>
+      <div class="flex justify-between p-3 bg-teal-50 rounded-lg"><span class="text-sm">Jumlah Rusak</span><strong class="text-red-600">${rusak}</strong></div>
+      <div class="flex justify-between p-3 bg-teal-50 rounded-lg"><span class="text-sm">Peminjaman Aktif</span><strong class="text-amber-600">${pinjam}</strong></div>
+      <div class="flex justify-between p-3 bg-teal-50 rounded-lg"><span class="text-sm">Log Pergerakan</span><strong>${(SIBENG.movements||[]).length}</strong></div>
+    </div>`;
+  }
+}
+
+// ==================== KEGIATAN ====================
+function openKegiatanModal(id = null) {
+  ['kegId','kegNama','kegKelas','kegGuru','kegKet'].forEach(f => document.getElementById(f).value = '');
+  document.getElementById('kegDurasi').value = 4;
+  document.getElementById('kegSiswa').value = 0;
+  document.getElementById('kegTanggal').value = new Date().toISOString().slice(0,10);
+  document.getElementById('kegStatus').value = 'Terlaksana';
+  document.getElementById('judulKegiatan').textContent = 'Tambah Kegiatan';
+  if (id) {
+    const k = DB.kegiatan.find(x => x.id === id);
+    if (k) {
+      document.getElementById('kegId').value = k.id;
+      document.getElementById('kegNama').value = k.nama;
+      document.getElementById('kegTanggal').value = k.tanggal;
+      document.getElementById('kegDurasi').value = k.durasi;
+      document.getElementById('kegKelas').value = k.kelas || '';
+      document.getElementById('kegSiswa').value = k.siswa || 0;
+      document.getElementById('kegGuru').value = k.guru || '';
+      document.getElementById('kegStatus').value = k.status;
+      document.getElementById('kegKet').value = k.keterangan || '';
+      document.getElementById('judulKegiatan').textContent = 'Edit Kegiatan';
+    }
+  }
+  document.getElementById('modalKegiatan').classList.add('show');
+}
+function saveKegiatan() {
+  const id = document.getElementById('kegId').value;
+  const data = {
+    nama: document.getElementById('kegNama').value.trim(),
+    tanggal: document.getElementById('kegTanggal').value,
+    durasi: parseFloat(document.getElementById('kegDurasi').value) || 0,
+    kelas: document.getElementById('kegKelas').value.trim(),
+    siswa: parseInt(document.getElementById('kegSiswa').value) || 0,
+    guru: document.getElementById('kegGuru').value.trim(),
+    status: document.getElementById('kegStatus').value,
+    keterangan: document.getElementById('kegKet').value.trim()
+  };
+  if (!data.nama || !data.tanggal) { toast('Nama & tanggal wajib diisi!', 'error'); return; }
+  if (id) { Object.assign(DB.kegiatan.find(x => x.id === id), data); toast('Kegiatan diperbarui!', 'success'); }
+  else { DB.kegiatan.push({ id: uid(), ...data }); toast('Kegiatan ditambahkan!', 'success'); }
+  saveDB(); closeModal('modalKegiatan'); renderKegiatan();
+}
+function deleteKegiatan(id) {
+  if (!confirm('Hapus kegiatan ini?')) return;
+  DB.kegiatan = DB.kegiatan.filter(k => k.id !== id);
+  saveDB(); toast('Kegiatan dihapus', 'info'); renderKegiatan();
+}
+function renderKegiatan() {
+  const container = document.getElementById('kegiatanContainer');
+  if (DB.kegiatan.length === 0) {
+    container.innerHTML = `<div class="bg-white rounded-2xl shadow-lg"><div class="empty-state">
+      <div class="empty-state-icon">📚</div>
+      <h3 class="text-xl font-bold text-gray-700 mb-2">Belum Ada Kegiatan</h3>
+      <p class="text-gray-500 mb-5">Catat kegiatan praktek di bengkel</p>
+      <button onclick="openKegiatanModal()" class="btn btn-primary px-6 py-3 rounded-xl font-semibold">+ Tambah Kegiatan</button>
+    </div></div>`;
+    return;
+  }
+  const sorted = [...DB.kegiatan].sort((a,b) => (b.tanggal||'').localeCompare(a.tanggal||''));
+  const statusColor = { 'Terlaksana':'bg-green-100 text-green-700', 'Dijadwalkan':'bg-blue-100 text-blue-700', 'Dibatalkan':'bg-gray-200 text-gray-600' };
+  container.innerHTML = `<div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="bg-gradient-to-r from-teal-50 to-emerald-50 text-gray-700">
+          <th class="p-3 text-left text-xs font-bold uppercase">Tanggal</th>
+          <th class="p-3 text-left text-xs font-bold uppercase">Kegiatan</th>
+          <th class="p-3 text-left text-xs font-bold uppercase">Kelas</th>
+          <th class="p-3 text-center text-xs font-bold uppercase">Siswa</th>
+          <th class="p-3 text-center text-xs font-bold uppercase">Durasi</th>
+          <th class="p-3 text-left text-xs font-bold uppercase">Instruktur</th>
+          <th class="p-3 text-center text-xs font-bold uppercase">Status</th>
+          <th class="p-3 text-center text-xs font-bold uppercase">Aksi</th>
+        </tr></thead>
+        <tbody>${sorted.map(k => `<tr class="table-row border-b border-gray-100">
+          <td class="p-3 text-sm">${tgl(k.tanggal)}</td>
+          <td class="p-3"><div class="font-semibold">${k.nama}</div>${k.keterangan?`<div class="text-xs text-gray-500">${k.keterangan}</div>`:''}</td>
+          <td class="p-3 text-sm">${k.kelas||'-'}</td>
+          <td class="p-3 text-center font-bold">${k.siswa||0}</td>
+          <td class="p-3 text-center">${k.durasi} jam</td>
+          <td class="p-3 text-sm">${k.guru||'-'}</td>
+          <td class="p-3 text-center"><span class="text-xs px-2 py-1 rounded-full font-semibold ${statusColor[k.status]||''}">${k.status}</span></td>
+          <td class="p-3"><div class="flex gap-1 justify-center">
+            <button onclick="openKegiatanModal('${k.id}')" class="btn w-8 h-8 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600">✏️</button>
+            <button onclick="deleteKegiatan('${k.id}')" class="btn w-8 h-8 rounded-lg bg-red-50 hover:bg-red-100 text-red-600">🗑️</button>
+          </div></td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ==================== KERJASAMA ====================
+function openKerjasamaModal(id = null) {
+  ['ksId','ksNama','ksKet'].forEach(f => document.getElementById(f).value = '');
+  document.getElementById('ksJenis').value = 'PKL';
+  document.getElementById('ksMulai').value = '';
+  document.getElementById('ksSelesai').value = '';
+  document.getElementById('ksSiswa').value = 0;
+  document.getElementById('judulKerjasama').textContent = 'Tambah Kerjasama';
+  if (id) {
+    const k = DB.kerjasama.find(x => x.id === id);
+    if (k) {
+      document.getElementById('ksId').value = k.id;
+      document.getElementById('ksNama').value = k.nama;
+      document.getElementById('ksJenis').value = k.jenis;
+      document.getElementById('ksMulai').value = k.mulai || '';
+      document.getElementById('ksSelesai').value = k.selesai || '';
+      document.getElementById('ksSiswa').value = k.siswa || 0;
+      document.getElementById('ksKet').value = k.keterangan || '';
+      document.getElementById('judulKerjasama').textContent = 'Edit Kerjasama';
+    }
+  }
+  document.getElementById('modalKerjasama').classList.add('show');
+}
+function saveKerjasama() {
+  const id = document.getElementById('ksId').value;
+  const data = {
+    nama: document.getElementById('ksNama').value.trim(),
+    jenis: document.getElementById('ksJenis').value,
+    mulai: document.getElementById('ksMulai').value,
+    selesai: document.getElementById('ksSelesai').value,
+    siswa: parseInt(document.getElementById('ksSiswa').value) || 0,
+    keterangan: document.getElementById('ksKet').value.trim()
+  };
+  if (!data.nama) { toast('Nama industri wajib diisi!', 'error'); return; }
+  if (id) { Object.assign(DB.kerjasama.find(x => x.id === id), data); toast('Kerjasama diperbarui!', 'success'); }
+  else { DB.kerjasama.push({ id: uid(), ...data }); toast('Kerjasama ditambahkan!', 'success'); }
+  saveDB(); closeModal('modalKerjasama'); renderKerjasama();
+}
+function deleteKerjasama(id) {
+  if (!confirm('Hapus kerjasama ini?')) return;
+  DB.kerjasama = DB.kerjasama.filter(k => k.id !== id);
+  saveDB(); toast('Kerjasama dihapus', 'info'); renderKerjasama();
+}
+function renderKerjasama() {
+  const container = document.getElementById('kerjasamaContainer');
+  if (DB.kerjasama.length === 0) {
+    container.innerHTML = `<div class="bg-white rounded-2xl shadow-lg"><div class="empty-state">
+      <div class="empty-state-icon">🏭</div>
+      <h3 class="text-xl font-bold text-gray-700 mb-2">Belum Ada Kerjasama</h3>
+      <p class="text-gray-500 mb-5">Catat industri mitra (DU/DI)</p>
+      <button onclick="openKerjasamaModal()" class="btn btn-primary px-6 py-3 rounded-xl font-semibold">+ Tambah Kerjasama</button>
+    </div></div>`;
+    return;
+  }
+  const jenisIkon = { 'PKL':'🎓','Guest Teacher':'👨‍🏫','Bantuan Alat':'🎁','Kurikulum':'📚','Sertifikasi':'📜','Rekrutmen':'💼','Lainnya':'🔗' };
+  container.innerHTML = `<div class="grid md:grid-cols-2 gap-4">
+    ${DB.kerjasama.map(k => `<div class="bg-white rounded-2xl shadow-lg p-5 card-hover">
+      <div class="flex items-start gap-3 mb-3">
+        <div class="w-12 h-12 rounded-xl gradient-amber flex items-center justify-center text-2xl text-white flex-shrink-0">${jenisIkon[k.jenis]||'🏭'}</div>
+        <div class="flex-1">
+          <h3 class="font-bold text-gray-800">${k.nama}</h3>
+          <p class="text-xs text-gray-500">${k.jenis}${k.siswa?` • ${k.siswa} siswa`:''}</p>
+        </div>
+      </div>
+      <div class="text-xs text-gray-600 space-y-1 mb-3">
+        ${k.mulai ? `<div>📅 ${tgl(k.mulai)} ${k.selesai?'→ '+tgl(k.selesai):'→ sekarang'}</div>` : ''}
+        ${k.keterangan ? `<div class="italic">${k.keterangan}</div>` : ''}
+      </div>
+      <div class="flex gap-2">
+        <button onclick="openKerjasamaModal('${k.id}')" class="btn flex-1 bg-blue-50 hover:bg-blue-100 text-blue-700 py-2 rounded-lg font-semibold text-sm">✏️ Edit</button>
+        <button onclick="deleteKerjasama('${k.id}')" class="btn flex-1 bg-red-50 hover:bg-red-100 text-red-700 py-2 rounded-lg font-semibold text-sm">🗑️ Hapus</button>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// ==================== PRESTASI ====================
+function openPrestasiModal(id = null) {
+  ['prId','prNama','prPeserta','prHasil'].forEach(f => document.getElementById(f).value = '');
+  document.getElementById('prJenis').value = 'Lomba Siswa';
+  document.getElementById('prTanggal').value = new Date().toISOString().slice(0,10);
+  document.getElementById('prTingkat').value = 'Kabupaten';
+  document.getElementById('judulPrestasi').textContent = 'Tambah Prestasi';
+  if (id) {
+    const p = DB.prestasi.find(x => x.id === id);
+    if (p) {
+      document.getElementById('prId').value = p.id;
+      document.getElementById('prJenis').value = p.jenis;
+      document.getElementById('prNama').value = p.nama;
+      document.getElementById('prPeserta').value = p.peserta || '';
+      document.getElementById('prTanggal').value = p.tanggal;
+      document.getElementById('prTingkat').value = p.tingkat;
+      document.getElementById('prHasil').value = p.hasil || '';
+      document.getElementById('judulPrestasi').textContent = 'Edit Prestasi';
+    }
+  }
+  document.getElementById('modalPrestasi').classList.add('show');
+}
+function savePrestasi() {
+  const id = document.getElementById('prId').value;
+  const data = {
+    jenis: document.getElementById('prJenis').value,
+    nama: document.getElementById('prNama').value.trim(),
+    peserta: document.getElementById('prPeserta').value.trim(),
+    tanggal: document.getElementById('prTanggal').value,
+    tingkat: document.getElementById('prTingkat').value,
+    hasil: document.getElementById('prHasil').value.trim()
+  };
+  if (!data.nama) { toast('Nama prestasi wajib diisi!', 'error'); return; }
+  if (id) { Object.assign(DB.prestasi.find(x => x.id === id), data); toast('Prestasi diperbarui!', 'success'); }
+  else { DB.prestasi.push({ id: uid(), ...data }); toast('Prestasi ditambahkan!', 'success'); }
+  saveDB(); closeModal('modalPrestasi'); renderPrestasi();
+}
+function deletePrestasi(id) {
+  if (!confirm('Hapus prestasi ini?')) return;
+  DB.prestasi = DB.prestasi.filter(p => p.id !== id);
+  saveDB(); toast('Prestasi dihapus', 'info'); renderPrestasi();
+}
+function renderPrestasi() {
+  const container = document.getElementById('prestasiContainer');
+  if (DB.prestasi.length === 0) {
+    container.innerHTML = `<div class="bg-white rounded-2xl shadow-lg"><div class="empty-state">
+      <div class="empty-state-icon">🏆</div>
+      <h3 class="text-xl font-bold text-gray-700 mb-2">Belum Ada Prestasi</h3>
+      <p class="text-gray-500 mb-5">Catat prestasi siswa/guru</p>
+      <button onclick="openPrestasiModal()" class="btn btn-primary px-6 py-3 rounded-xl font-semibold">+ Tambah Prestasi</button>
+    </div></div>`;
+    return;
+  }
+  const sorted = [...DB.prestasi].sort((a,b) => (b.tanggal||'').localeCompare(a.tanggal||''));
+  const tingkatColor = { 'Sekolah':'bg-gray-100 text-gray-700','Kabupaten':'bg-blue-100 text-blue-700','Provinsi':'bg-purple-100 text-purple-700','Nasional':'bg-amber-100 text-amber-700','Internasional':'bg-rose-100 text-rose-700' };
+  container.innerHTML = `<div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="bg-gradient-to-r from-amber-50 to-yellow-50 text-gray-700">
+          <th class="p-3 text-left text-xs font-bold uppercase">Tanggal</th>
+          <th class="p-3 text-left text-xs font-bold uppercase">Jenis</th>
+          <th class="p-3 text-left text-xs font-bold uppercase">Nama Prestasi</th>
+          <th class="p-3 text-left text-xs font-bold uppercase">Peserta</th>
+          <th class="p-3 text-center text-xs font-bold uppercase">Tingkat</th>
+          <th class="p-3 text-left text-xs font-bold uppercase">Hasil</th>
+          <th class="p-3 text-center text-xs font-bold uppercase">Aksi</th>
+        </tr></thead>
+        <tbody>${sorted.map(p => `<tr class="table-row border-b border-gray-100">
+          <td class="p-3 text-sm">${tgl(p.tanggal)}</td>
+          <td class="p-3 text-sm">${p.jenis}</td>
+          <td class="p-3 font-semibold">${p.nama}</td>
+          <td class="p-3 text-sm">${p.peserta||'-'}</td>
+          <td class="p-3 text-center"><span class="text-xs px-2 py-1 rounded-full font-semibold ${tingkatColor[p.tingkat]||''}">${p.tingkat}</span></td>
+          <td class="p-3 font-bold text-amber-700">${p.hasil||'-'}</td>
+          <td class="p-3"><div class="flex gap-1 justify-center">
+            <button onclick="openPrestasiModal('${p.id}')" class="btn w-8 h-8 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600">✏️</button>
+            <button onclick="deletePrestasi('${p.id}')" class="btn w-8 h-8 rounded-lg bg-red-50 hover:bg-red-100 text-red-600">🗑️</button>
+          </div></td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ==================== KENDALA ====================
+function openKendalaModal(id = null) {
+  ['kdId','kdJudul','kdDesk','kdSolusi'].forEach(f => document.getElementById(f).value = '');
+  document.getElementById('kdKategori').value = 'Alat Rusak';
+  document.getElementById('kdTanggal').value = new Date().toISOString().slice(0,10);
+  document.getElementById('kdStatus').value = 'Belum Ditangani';
+  document.getElementById('judulKendala').textContent = 'Tambah Kendala';
+  if (id) {
+    const k = DB.kendala.find(x => x.id === id);
+    if (k) {
+      document.getElementById('kdId').value = k.id;
+      document.getElementById('kdJudul').value = k.judul;
+      document.getElementById('kdKategori').value = k.kategori;
+      document.getElementById('kdTanggal').value = k.tanggal;
+      document.getElementById('kdDesk').value = k.deskripsi || '';
+      document.getElementById('kdSolusi').value = k.solusi || '';
+      document.getElementById('kdStatus').value = k.status;
+      document.getElementById('judulKendala').textContent = 'Edit Kendala';
+    }
+  }
+  document.getElementById('modalKendala').classList.add('show');
+}
+function saveKendala() {
+  const id = document.getElementById('kdId').value;
+  const data = {
+    judul: document.getElementById('kdJudul').value.trim(),
+    kategori: document.getElementById('kdKategori').value,
+    tanggal: document.getElementById('kdTanggal').value,
+    deskripsi: document.getElementById('kdDesk').value.trim(),
+    solusi: document.getElementById('kdSolusi').value.trim(),
+    status: document.getElementById('kdStatus').value
+  };
+  if (!data.judul) { toast('Judul kendala wajib diisi!', 'error'); return; }
+  if (id) { Object.assign(DB.kendala.find(x => x.id === id), data); toast('Kendala diperbarui!', 'success'); }
+  else { DB.kendala.push({ id: uid(), ...data }); toast('Kendala ditambahkan!', 'success'); }
+  saveDB(); closeModal('modalKendala'); renderKendala();
+}
+function deleteKendala(id) {
+  if (!confirm('Hapus kendala ini?')) return;
+  DB.kendala = DB.kendala.filter(k => k.id !== id);
+  saveDB(); toast('Kendala dihapus', 'info'); renderKendala();
+}
+function renderKendala() {
+  const container = document.getElementById('kendalaContainer');
+  if (DB.kendala.length === 0) {
+    container.innerHTML = `<div class="bg-white rounded-2xl shadow-lg"><div class="empty-state">
+      <div class="empty-state-icon">⚠️</div>
+      <h3 class="text-xl font-bold text-gray-700 mb-2">Belum Ada Kendala</h3>
+      <p class="text-gray-500 mb-5">Catat masalah & tindak lanjut</p>
+      <button onclick="openKendalaModal()" class="btn btn-primary px-6 py-3 rounded-xl font-semibold">+ Tambah Kendala</button>
+    </div></div>`;
+    return;
+  }
+  const statusColor = { 'Belum Ditangani':'bg-red-100 text-red-700','Dalam Proses':'bg-amber-100 text-amber-700','Selesai':'bg-green-100 text-green-700' };
+  const sorted = [...DB.kendala].sort((a,b) => (b.tanggal||'').localeCompare(a.tanggal||''));
+  container.innerHTML = `<div class="space-y-3">
+    ${sorted.map(k => `<div class="bg-white rounded-2xl shadow-lg p-5 card-hover">
+      <div class="flex items-start justify-between mb-3">
+        <div class="flex-1">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 font-semibold">${k.kategori}</span>
+            <span class="text-xs px-2 py-0.5 rounded-full font-semibold ${statusColor[k.status]||''}">${k.status}</span>
+          </div>
+          <h3 class="font-bold text-gray-800">${k.judul}</h3>
+          <p class="text-xs text-gray-500 mt-1">📅 ${tgl(k.tanggal)}</p>
+        </div>
+        <div class="flex gap-1">
+          <button onclick="openKendalaModal('${k.id}')" class="btn w-8 h-8 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600">✏️</button>
+          <button onclick="deleteKendala('${k.id}')" class="btn w-8 h-8 rounded-lg bg-red-50 hover:bg-red-100 text-red-600">🗑️</button>
+        </div>
+      </div>
+      ${k.deskripsi ? `<div class="text-sm text-gray-700 mb-2"><strong>Masalah:</strong> ${k.deskripsi}</div>` : ''}
+      ${k.solusi ? `<div class="text-sm text-green-700 bg-green-50 p-2 rounded-lg"><strong>Solusi:</strong> ${k.solusi}</div>` : ''}
+    </div>`).join('')}
+  </div>`;
+}
+
+// ==================== LAPORAN GENERATOR ====================
+function initLaporanPeriode() {
+  const sel = document.getElementById('lapBulan');
+  const opsi = [
+    { v: '1', t: 'Januari' }, { v: '2', t: 'Februari' }, { v: '3', t: 'Maret' },
+    { v: '4', t: 'April' }, { v: '5', t: 'Mei' }, { v: '6', t: 'Juni' },
+    { v: '7', t: 'Juli' }, { v: '8', t: 'Agustus' }, { v: '9', t: 'September' },
+    { v: '10', t: 'Oktober' }, { v: '11', t: 'November' }, { v: '12', t: 'Desember' },
+    { v: 'G', t: 'Semester Ganjil' }, { v: 'Gn', t: 'Semester Genap' }
+  ];
+  sel.innerHTML = opsi.map(o => `<option value="${o.v}">${o.t}</option>`).join('');
+  sel.value = '8';
+  document.getElementById('lapTahun').value = 2026;
+  document.getElementById('lapPeriode').value = 'semester';
+}
+
+function generateLaporan() {
+  const periode = document.getElementById('lapPeriode').value;
+  const bulan = document.getElementById('lapBulan').value;
+  const tahun = document.getElementById('lapTahun').value;
+  const scores = calculateScores();
+
+  let periodeText = '';
+  if (periode === 'bulanan') {
+    const namaBulan = ['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    periodeText = `Bulan ${namaBulan[parseInt(bulan)]} ${tahun}`;
+  } else if (periode === 'semester') {
+    periodeText = `Semester ${bulan === 'G' ? 'Ganjil' : 'Genap'} T.A. ${tahun}/${parseInt(tahun)+1}`;
+  } else {
+    periodeText = `Tahun ${tahun}`;
+  }
+
+  const kepala = DB.settings.kepala || '_______________________';
+  const nip = DB.settings.nip || '____________________';
+  const kepsek = DB.settings.kepsek || '_______________________';
+  const nipK = DB.settings.nipKepsek || '____________________';
+  const tglCetak = new Date().toLocaleDateString('id-ID', {day:'numeric',month:'long',year:'numeric'});
+
+  const filterByPeriode = (arr, fieldTgl) => {
+    return arr.filter(x => {
+      if (!x[fieldTgl]) return true;
+      const d = new Date(x[fieldTgl]);
+      if (periode === 'bulanan') return d.getMonth()+1 === parseInt(bulan) && d.getFullYear() === parseInt(tahun);
+      if (periode === 'semester') {
+        const m = d.getMonth();
+        const sm = bulan === 'G' ? (m >= 6 && m <= 11) : (m >= 0 && m <= 5);
+        return sm && d.getFullYear() === parseInt(tahun);
+      }
+      return d.getFullYear() === parseInt(tahun);
+    });
+  };
+
+  const kegPeriode = filterByPeriode(DB.kegiatan, 'tanggal');
+  const ksPeriode = filterByPeriode(DB.kerjasama, 'mulai');
+  const prPeriode = filterByPeriode(DB.prestasi, 'tanggal');
+  const kdPeriode = filterByPeriode(DB.kendala, 'tanggal');
+
+  const totalSiswa = kegPeriode.reduce((s,k) => s + (k.siswa||0), 0);
+  const totalJam = kegPeriode.reduce((s,k) => s + (k.durasi||0), 0);
+
+  let html = `
+    <div class="text-center border-b-4 border-double border-gray-300 pb-5 mb-6">
+      <h1 class="text-xl font-bold">LAPORAN KINERJA KEPALA BENGKEL</h1>
+      <h2 class="text-base font-semibold">${(DB.settings.bengkel||'UNIT PRODUKSI BENGKEL').toUpperCase()}</h2>
+      <p class="text-sm">${(DB.settings.sekolah||'SMKN 2 DOMPU').toUpperCase()}</p>
+      <p class="text-sm mt-1">Periode: <strong>${periodeText}</strong></p>
+    </div>
+
+    <div class="mb-6">
+      <h3 class="font-bold text-base border-b-2 border-gray-300 pb-1 mb-3">BAB I: PENDAHULUAN</h3>
+      <div class="text-sm space-y-2 text-justify">
+        <p><strong>1.1 Latar Belakang</strong></p>
+        <p>Bengkel sebagai unit produksi di ${(DB.settings.sekolah||'SMKN 2 DOMPU')} merupakan fasilitas utama dalam mendukung kegiatan praktek siswa. Laporan ini disusun sebagai bentuk akuntabilitas pengelolaan bengkel pada periode ${periodeText}.</p>
+        <p><strong>1.2 Tujuan</strong></p>
+        <ul class="list-disc ml-5 space-y-1">
+          <li>Mendokumentasikan kinerja pengelolaan bengkel</li>
+          <li>Sebagai bahan evaluasi dan perencanaan periode berikutnya</li>
+          <li>Memberikan laporan kepada Kepala Sekolah dan pemangku kepentingan</li>
+        </ul>
+        <p><strong>1.3 Ruang Lingkup</strong></p>
+        <p>Laporan mencakup: pengelolaan inventaris, realisasi anggaran, kegiatan praktek, kerjasama DU/DI, prestasi, kendala, serta rencana tindak lanjut.</p>
+      </div>
+    </div>
+
+    <div class="mb-6">
+      <h3 class="font-bold text-base border-b-2 border-gray-300 pb-1 mb-3">BAB II: PENGELOLAAN INVENTARIS</h3>
+      <div class="text-sm space-y-2">
+        <p>Berdasarkan data dari SIBENG, kondisi inventaris bengkel pada periode ini:</p>
+        <table class="w-full text-xs border-collapse mt-2">
+          <tr class="bg-gray-100"><td class="border p-2 font-bold">Total Jenis Barang</td><td class="border p-2 text-center font-bold">${SIBENG?.items?.length || 0} item</td></tr>
+          <tr><td class="border p-2 font-bold">Nilai Aset</td><td class="border p-2 text-center">${rp(SIBENG?.items?.reduce((s,it) => s + (it.hargaPerolehan||0)*it.jumlah, 0) || 0)}</td></tr>
+          <tr class="bg-gray-100"><td class="border p-2 font-bold">Jumlah Barang Rusak</td><td class="border p-2 text-center text-red-600 font-bold">${SIBENG?.items?.reduce((s,it) => s + (it.jumlahRusak||0), 0) || 0}</td></tr>
+          <tr><td class="border p-2 font-bold">Total Peminjaman</td><td class="border p-2 text-center">${SIBENG?.loans?.length || 0} transaksi</td></tr>
+          <tr class="bg-gray-100"><td class="border p-2 font-bold">Log Pergerakan</td><td class="border p-2 text-center">${SIBENG?.movements?.length || 0} aktivitas</td></tr>
+        </table>
+        <p class="mt-2"><strong>Skor Aspek:</strong> ${scores.inventaris.skor}/100</p>
+      </div>
+    </div>
+
+    <div class="mb-6">
+      <h3 class="font-bold text-base border-b-2 border-gray-300 pb-1 mb-3">BAB III: PERENCANAAN & REALISASI ANGGARAN</h3>
+      <div class="text-sm space-y-2">
+        <p>Data perencanaan kebutuhan dari SIRAB:</p>
+        <table class="w-full text-xs border-collapse mt-2">
+          <tr class="bg-gray-100"><td class="border p-2 font-bold">Total Jurusan Terlayani</td><td class="border p-2 text-center">${SIRAB?.jurusan?.length || 0}</td></tr>
+          <tr><td class="border p-2 font-bold">Total Item Kebutuhan</td><td class="border p-2 text-center">${SIRAB?.kebutuhan?.length || 0} item</td></tr>
+          <tr class="bg-gray-100"><td class="border p-2 font-bold">Total Anggaran Direncanakan</td><td class="border p-2 text-center font-bold">${rp(SIRAB?.kebutuhan?.reduce((s,k) => s + k.jumlah*k.hargaSatuan, 0) || 0)}</td></tr>
+          <tr><td class="border p-2 font-bold">Prioritas Tinggi</td><td class="border p-2 text-center text-red-600 font-bold">${SIRAB?.kebutuhan?.filter(k => k.prioritas === 'Tinggi').length || 0} item</td></tr>
+        </table>
+        <p class="mt-2"><strong>Skor Aspek:</strong> ${scores.anggaran.skor}/100</p>
+      </div>
+    </div>
+
+    <div class="mb-6">
+      <h3 class="font-bold text-base border-b-2 border-gray-300 pb-1 mb-3">BAB IV: KEGIATAN PRAKTEK & PEMANFAATAN BENGKEL</h3>
+      <div class="text-sm space-y-2">
+        <p>Rekap kegiatan praktek pada periode ini:</p>
+        <table class="w-full text-xs border-collapse mt-2">
+          <tr class="bg-gray-100"><td class="border p-2 font-bold">Jumlah Kegiatan</td><td class="border p-2 text-center">${kegPeriode.length} kegiatan</td></tr>
+          <tr><td class="border p-2 font-bold">Total Jam Praktek</td><td class="border p-2 text-center">${totalJam} jam</td></tr>
+          <tr class="bg-gray-100"><td class="border p-2 font-bold">Total Siswa Terlayani</td><td class="border p-2 text-center">${totalSiswa} siswa</td></tr>
+          <tr><td class="border p-2 font-bold">Kegiatan Terlaksana</td><td class="border p-2 text-center">${kegPeriode.filter(k => k.status === 'Terlaksana').length}</td></tr>
+        </table>
+        ${kegPeriode.length > 0 ? `
+        <p class="mt-3 font-semibold">Daftar Kegiatan:</p>
+        <table class="w-full text-xs border-collapse">
+          <thead><tr class="bg-gray-100">
+            <th class="border p-1">No</th><th class="border p-1 text-left">Kegiatan</th><th class="border p-1">Tgl</th><th class="border p-1">Kelas</th><th class="border p-1">Siswa</th><th class="border p-1">Status</th>
+          </tr></thead>
+          <tbody>${kegPeriode.map((k,i) => `<tr>
+            <td class="border p-1 text-center">${i+1}</td>
+            <td class="border p-1">${k.nama}</td>
+            <td class="border p-1 text-center">${tgl(k.tanggal)}</td>
+            <td class="border p-1 text-center">${k.kelas||'-'}</td>
+            <td class="border p-1 text-center">${k.siswa||0}</td>
+            <td class="border p-1 text-center">${k.status}</td>
+          </tr>`).join('')}</tbody>
+        </table>` : '<p class="italic text-gray-500 mt-2">Tidak ada kegiatan tercatat pada periode ini</p>'}
+        <p class="mt-2"><strong>Skor Aspek:</strong> ${scores.pemanfaatan.skor}/100</p>
+      </div>
+    </div>
+
+    <div class="mb-6">
+      <h3 class="font-bold text-base border-b-2 border-gray-300 pb-1 mb-3">BAB V: PERAWATAN & PEMELIHARAAN</h3>
+      <div class="text-sm space-y-2">
+        <p>Kondisi perawatan alat dan bengkel:</p>
+        <ul class="list-disc ml-5 space-y-1">
+          <li>Total alat dalam kondisi baik: <strong>${SIBENG?.items?.filter(it => it.kondisi === 'Baik').length || 0} jenis</strong></li>
+          <li>Alat dengan kerusakan ringan: <strong>${SIBENG?.items?.filter(it => it.kondisi === 'Rusak Ringan').length || 0} jenis</strong></li>
+          <li>Alat dengan kerusakan berat: <strong>${SIBENG?.items?.filter(it => it.kondisi === 'Rusak Berat').length || 0} jenis</strong></li>
+          <li>Log perbaikan tercatat: <strong>${SIBENG?.movements?.filter(m => m.jenis === 'perbaikan').length || 0} kali</strong></li>
+        </ul>
+        <p class="mt-2"><strong>Skor Aspek:</strong> ${scores.perawatan.skor}/100</p>
+      </div>
+    </div>
+
+    <div class="mb-6">
+      <h3 class="font-bold text-base border-b-2 border-gray-300 pb-1 mb-3">BAB VI: KERJASAMA DU/DI</h3>
+      <div class="text-sm space-y-2">
+        ${ksPeriode.length === 0 ? '<p class="italic text-gray-500">Tidak ada kerjasama tercatat pada periode ini</p>' : `
+        <p>Kerjasama dengan Dunia Usaha / Dunia Industri:</p>
+        <table class="w-full text-xs border-collapse mt-2">
+          <thead><tr class="bg-gray-100">
+            <th class="border p-1">No</th><th class="border p-1 text-left">Mitra</th><th class="border p-1 text-left">Jenis</th><th class="border p-1">Siswa</th><th class="border p-1 text-left">Keterangan</th>
+          </tr></thead>
+          <tbody>${ksPeriode.map((k,i) => `<tr>
+            <td class="border p-1 text-center">${i+1}</td>
+            <td class="border p-1">${k.nama}</td>
+            <td class="border p-1">${k.jenis}</td>
+            <td class="border p-1 text-center">${k.siswa||0}</td>
+            <td class="border p-1 text-xs">${k.keterangan||'-'}</td>
+          </tr>`).join('')}</tbody>
+        </table>`}
+        <p class="mt-2"><strong>Skor Aspek:</strong> ${scores.kerjasama.skor}/100</p>
+      </div>
+    </div>
+
+    <div class="mb-6">
+      <h3 class="font-bold text-base border-b-2 border-gray-300 pb-1 mb-3">BAB VII: PRESTASI & PENGEMBANGAN</h3>
+      <div class="text-sm space-y-2">
+        ${prPeriode.length === 0 ? '<p class="italic text-gray-500">Tidak ada prestasi tercatat pada periode ini</p>' : `
+        <table class="w-full text-xs border-collapse mt-2">
+          <thead><tr class="bg-gray-100">
+            <th class="border p-1">No</th><th class="border p-1 text-left">Jenis</th><th class="border p-1 text-left">Prestasi</th><th class="border p-1 text-left">Peserta</th><th class="border p-1">Tingkat</th><th class="border p-1 text-left">Hasil</th>
+          </tr></thead>
+          <tbody>${prPeriode.map((p,i) => `<tr>
+            <td class="border p-1 text-center">${i+1}</td>
+            <td class="border p-1">${p.jenis}</td>
+            <td class="border p-1">${p.nama}</td>
+            <td class="border p-1">${p.peserta||'-'}</td>
+            <td class="border p-1 text-center">${p.tingkat}</td>
+            <td class="border p-1 font-bold">${p.hasil||'-'}</td>
+          </tr>`).join('')}</tbody>
+        </table>`}
+        <p class="mt-2"><strong>Skor Aspek:</strong> ${scores.prestasi.skor}/100</p>
+      </div>
+    </div>
+
+    <div class="mb-6">
+      <h3 class="font-bold text-base border-b-2 border-gray-300 pb-1 mb-3">BAB VIII: KENDALA & TINDAK LANJUT</h3>
+      <div class="text-sm space-y-2">
+        ${kdPeriode.length === 0 ? '<p class="italic text-gray-500">Tidak ada kendala tercatat pada periode ini</p>' : `
+        <table class="w-full text-xs border-collapse mt-2">
+          <thead><tr class="bg-gray-100">
+            <th class="border p-1">No</th><th class="border p-1 text-left">Kendala</th><th class="border p-1 text-left">Kategori</th><th class="border p-1 text-left">Solusi</th><th class="border p-1">Status</th>
+          </tr></thead>
+          <tbody>${kdPeriode.map((k,i) => `<tr>
+            <td class="border p-1 text-center">${i+1}</td>
+            <td class="border p-1"><strong>${k.judul}</strong>${k.deskripsi?`<div class="text-[10px] italic">${k.deskripsi}</div>`:''}</td>
+            <td class="border p-1">${k.kategori}</td>
+            <td class="border p-1 text-xs">${k.solusi||'-'}</td>
+            <td class="border p-1 text-center">${k.status}</td>
+          </tr>`).join('')}</tbody>
+        </table>`}
+      </div>
+    </div>
+
+    <div class="mb-6">
+      <h3 class="font-bold text-base border-b-2 border-gray-300 pb-1 mb-3">BAB IX: PENUTUP & RENCANA TINDAK LANJUT</h3>
+      <div class="text-sm space-y-2 text-justify">
+        <p><strong>9.1 Kesimpulan</strong></p>
+        <p>Berdasarkan data di atas, kinerja bengkel pada ${periodeText} mencapai skor keseluruhan <strong>${scores.total}/100</strong> dengan kategori <strong>${scores.total >= 85 ? 'Sangat Baik' : scores.total >= 75 ? 'Baik' : scores.total >= 60 ? 'Cukup' : 'Perlu Peningkatan'}</strong>.</p>
+        <p><strong>9.2 Rekomendasi Periode Berikutnya</strong></p>
+        <ul class="list-disc ml-5 space-y-1">
+          ${Object.entries(scores).filter(([k]) => k !== 'total' && scores[k].skor < 70).map(([k,s]) => `<li>Peningkatan aspek <strong>${s.nama}</strong> (skor saat ini: ${s.skor}/100)</li>`).join('') || '<li>Pertahankan kinerja yang sudah baik</li>'}
+          <li>Lanjutkan kerjasama dengan DU/DI yang telah terjalin</li>
+          <li>Tingkatkan dokumentasi dan pelaporan rutin</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-10 grid grid-cols-2 gap-8 text-sm">
+      <div class="text-center">
+        <p>Mengetahui,</p>
+        <p class="font-semibold">Kepala Sekolah</p>
+        <div class="h-24"></div>
+        <p class="font-bold border-b-2 border-gray-400 inline-block px-8 pb-1">${kepsek}</p>
+        <p class="text-xs mt-1">NIP. ${nipK}</p>
+      </div>
+      <div class="text-center">
+        <p>Dompu, ${tglCetak}</p>
+        <p class="font-semibold">Kepala Bengkel</p>
+        <div class="h-24"></div>
+        <p class="font-bold border-b-2 border-gray-400 inline-block px-8 pb-1">${kepala}</p>
+        <p class="text-xs mt-1">NIP. ${nip}</p>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('laporanArea').innerHTML = html;
+  toast('Laporan berhasil dibuat!', 'success');
+}
+
+// ==================== EXPORT EXCEL ====================
+function exportExcel() {
+  const wb = XLSX.utils.book_new();
+  const scores = calculateScores();
+  const skor = [['SKOR KINERJA KEPALA BENGKEL'], [DB.settings.sekolah||'SMKN 2 DOMPU'], []];
+  skor.push(['Aspek','Skor','Bobot (%)','Nilai Terbobot','Sumber']);
+  Object.entries(scores).filter(([k]) => k !== 'total').forEach(([k,s]) => {
+    skor.push([s.nama, s.skor, s.bobot, (s.skor * s.bobot / 100).toFixed(1), s.sumber]);
+  });
+  skor.push(['TOTAL', scores.total, 100, scores.total, '']);
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(skor), 'Skor Kinerja');
+
+  const keg = [['KEGIATAN PRAKTEK'], []];
+  keg.push(['Tanggal','Nama','Kelas','Siswa','Durasi','Guru','Status']);
+  DB.kegiatan.forEach(k => keg.push([k.tanggal, k.nama, k.kelas||'', k.siswa||0, k.durasi||0, k.guru||'', k.status]));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(keg), 'Kegiatan');
+
+  const ks = [['KERJASAMA DU/DI'], []];
+  ks.push(['Mitra','Jenis','Mulai','Selesai','Siswa','Keterangan']);
+  DB.kerjasama.forEach(k => ks.push([k.nama, k.jenis, k.mulai||'', k.selesai||'', k.siswa||0, k.keterangan||'']));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ks), 'Kerjasama');
+
+  const pr = [['PRESTASI'], []];
+  pr.push(['Jenis','Nama','Peserta','Tanggal','Tingkat','Hasil']);
+  DB.prestasi.forEach(p => pr.push([p.jenis, p.nama, p.peserta||'', p.tanggal||'', p.tingkat, p.hasil||'']));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(pr), 'Prestasi');
+
+  const kd = [['KENDALA'], []];
+  kd.push(['Tanggal','Judul','Kategori','Deskripsi','Solusi','Status']);
+  DB.kendala.forEach(k => kd.push([k.tanggal, k.judul, k.kategori, k.deskripsi||'', k.solusi||'', k.status]));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(kd), 'Kendala');
+
+  XLSX.writeFile(wb, `Laporan_Kinerja_Bengkel_${new Date().toISOString().slice(0,10)}.xlsx`);
+  toast('File Excel berhasil diunduh!', 'success');
+}
+
+// ==================== BACKUP JSON ====================
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(DB, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `backup_silakin_${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  toast('Backup berhasil diunduh!', 'success');
+}
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!data.kegiatan) throw new Error('Format tidak valid');
+      if (!confirm('Data saat ini akan ditimpa. Lanjutkan?')) return;
+      DB = data; saveDB();
+      toast('Data berhasil direstore!', 'success');
+      showTab('dashboard');
+    } catch(err) { toast('File tidak valid: ' + err.message, 'error'); }
+  };
+  reader.readAsText(file);
+}
+function resetAll() {
+  if (!confirm('⚠️ PERINGATAN: Semua data SILAKIN akan dihapus permanen!\n\nLanjutkan?')) return;
+  if (!confirm('Yakin? Ini konfirmasi terakhir.')) return;
+  localStorage.removeItem('silakin_db');
+  toast('Semua data dihapus', 'info');
+  setTimeout(() => location.reload(), 800);
+}
+
+// ==================== SETTINGS ====================
+function loadSettingsForm() {
+  document.getElementById('setSekolah').value = DB.settings.sekolah || '';
+  document.getElementById('setBengkel').value = DB.settings.bengkel || '';
+  document.getElementById('setKepala').value = DB.settings.kepala || '';
+  document.getElementById('setNIP').value = DB.settings.nip || '';
+  document.getElementById('setKepsek').value = DB.settings.kepsek || '';
+  document.getElementById('setNIPKepsek').value = DB.settings.nipKepsek || '';
+  document.getElementById('setPathSirab').value = DB.settings.pathSirab || 'sirab.html';
+  document.getElementById('setPathSibeng').value = DB.settings.pathSibeng || 'sibeng.html';
+}
+function saveSettings() {
+  DB.settings.sekolah = document.getElementById('setSekolah').value;
+  DB.settings.bengkel = document.getElementById('setBengkel').value;
+  DB.settings.kepala = document.getElementById('setKepala').value;
+  DB.settings.nip = document.getElementById('setNIP').value;
+  DB.settings.kepsek = document.getElementById('setKepsek').value;
+  DB.settings.nipKepsek = document.getElementById('setNIPKepsek').value;
+  DB.settings.pathSirab = document.getElementById('setPathSirab').value.trim() || 'sirab.html';
+  DB.settings.pathSibeng = document.getElementById('setPathSibeng').value.trim() || 'sibeng.html';
+  saveDB(); updateHeader();
+  toast('Pengaturan disimpan!', 'success');
+}
+function updateHeader() {
+  document.getElementById('headerDate').textContent = new Date().toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+}
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+// ==================== INIT ====================
+loadDB();
+updateHeader();
+initLaporanPeriode();
+showTab('dashboard');
+</script>
+</body>
+</html>
