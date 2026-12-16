@@ -7,6 +7,11 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
 <style>
   * { font-family: 'Inter', 'Segoe UI', sans-serif; }
   body { background: linear-gradient(135deg, #f0f4ff 0%, #faf5ff 50%, #fef3f2 100%); min-height: 100vh; }
@@ -66,71 +71,37 @@
   .jurusan-select-card:hover { transform: translateX(4px); border-color: #667eea; }
   .jurusan-select-card.selected { background: linear-gradient(135deg, rgba(102,126,234,0.1), rgba(118,75,162,0.1)); border-color: #667eea; }
 
-  /*  KOP SURAT - FIXED: teks tidak terpotong */
   .kop-surat { border-bottom: 4px double #000; padding-bottom: 10px; margin-bottom: 20px; }
   .kop-surat-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
   .kop-surat-table td { vertical-align: middle; padding: 2px 4px; }
   .kop-logo { width: 75px; height: 75px; object-fit: contain; }
   .kop-logo-placeholder { width: 75px; height: 75px; display: flex; align-items: center; justify-content: center; background: #f3f4f6; border: 2px dashed #d1d5db; border-radius: 8px; font-size: 10px; color: #6b7280; text-align: center; padding: 4px; }
   .kop-text { text-align: center; line-height: 1.25; }
-  .kop-text .provinsi {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.3px;
-    white-space: nowrap;        /* ✅ TIDAK TERPOTONG */
-    overflow: hidden;
-    text-overflow: clip;
-  }
-  .kop-text .dinas {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.3px;
-    white-space: nowrap;        /* ✅ TIDAK TERPOTONG */
-    overflow: hidden;
-    text-overflow: clip;
-  }
-  .kop-text .sekolah {
-    font-size: 17px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    margin: 2px 0;
-    white-space: nowrap;
-  }
-  .kop-text .alamat {
-    font-size: 10px;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-  .kop-text .kontak {
-    font-size: 9px;
-    font-weight: 400;
-    white-space: nowrap;
-  }
+  .kop-text .provinsi { font-size: 12px; font-weight: 700; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+  .kop-text .dinas { font-size: 12px; font-weight: 700; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+  .kop-text .sekolah { font-size: 17px; font-weight: 800; letter-spacing: 1px; margin: 2px 0; white-space: nowrap; }
+  .kop-text .alamat { font-size: 10px; font-weight: 500; white-space: nowrap; }
+  .kop-text .kontak { font-size: 9px; font-weight: 400; white-space: nowrap; }
+
+  /* 🆕 CLOUD UI */
+  .cloud-badge { display:inline-flex; align-items:center; gap:4px; background:linear-gradient(135deg,#667eea,#764ba2); color:white; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:700; }
+  .sync-indicator { display:inline-flex; align-items:center; gap:6px; font-size:11px; color:#10b981; font-weight:600; }
+  .sync-dot { width:8px; height:8px; border-radius:50%; background:#10b981; animation:pulse-dot 2s infinite; }
+  @keyframes pulse-dot { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.5; transform:scale(0.8); } }
+  .loading-overlay { position:fixed; inset:0; background:rgba(255,255,255,0.97); z-index:9998; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:16px; }
+  .loading-spinner { width:50px; height:50px; border:4px solid #e5e7eb; border-top-color:#667eea; border-radius:50%; animation:spin 1s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
 
   @media print {
     .no-print { display:none !important; }
     body { background:white !important; }
     .print-area { padding: 15px; box-shadow: none !important; }
     .kop-surat { border-bottom: 3px double #000 !important; padding-bottom: 8px; margin-bottom: 15px; }
-    /* 🆕 Optimasi khusus saat cetak */
-    .kop-logo, .kop-logo-placeholder {
-      width: 70px !important;
-      height: 70px !important;
-    }
-    .kop-text .provinsi,
-    .kop-text .dinas {
-      font-size: 11px !important;
-      white-space: nowrap !important;
-    }
-    .kop-text .sekolah {
-      font-size: 15px !important;
-    }
-    .kop-text .alamat {
-      font-size: 9px !important;
-    }
-    .kop-text .kontak {
-      font-size: 8px !important;
-    }
+    .kop-logo, .kop-logo-placeholder { width: 70px !important; height: 70px !important; }
+    .kop-text .provinsi, .kop-text .dinas { font-size: 11px !important; white-space: nowrap !important; }
+    .kop-text .sekolah { font-size: 15px !important; }
+    .kop-text .alamat { font-size: 9px !important; }
+    .kop-text .kontak { font-size: 8px !important; }
   }
 
   ::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -141,17 +112,25 @@
 </head>
 <body>
 
+<!-- LOADING OVERLAY -->
+<div id="loadingOverlay" class="loading-overlay">
+  <div class="loading-spinner"></div>
+  <div class="text-lg font-bold text-gray-700">Menghubungkan ke Cloud...</div>
+  <div class="text-sm text-gray-500">SIRAB v3.0 Cloud Edition</div>
+</div>
+
 <header class="no-print sticky top-0 z-40 shadow-xl">
   <div class="gradient-primary text-white">
     <div class="container mx-auto px-4 py-5 flex items-center justify-between">
       <div class="flex items-center gap-4">
         <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-3xl shadow-lg">🔧</div>
         <div>
-          <h1 class="text-xl md:text-2xl font-extrabold tracking-tight">SIRAB Bengkel</h1>
+          <h1 class="text-xl md:text-2xl font-extrabold tracking-tight flex items-center gap-2">SIRAB <span class="cloud-badge">☁️ CLOUD</span></h1>
           <p class="text-xs md:text-sm opacity-90 font-medium">Sistem Informasi RAB Bengkel — SMKN 2 Dompu</p>
         </div>
       </div>
       <div class="text-right hidden md:block">
+        <div class="sync-indicator mb-1"><div class="sync-dot"></div><span id="syncStatus">Sinkron</span></div>
         <div id="headerTahun" class="font-bold text-sm bg-white/20 px-3 py-1 rounded-full inline-block">T.A. 2026/2027</div>
         <div class="text-xs opacity-90 mt-1" id="headerDate"></div>
       </div>
@@ -160,7 +139,7 @@
       <div class="container mx-auto px-2 flex gap-1 overflow-x-auto">
         <button onclick="showTab('dashboard')" data-tab="dashboard" class="tab-btn active px-5 py-3 text-sm font-semibold whitespace-nowrap">📊 Dashboard</button>
         <button onclick="showTab('jurusan')" data-tab="jurusan" class="tab-btn px-5 py-3 text-sm font-semibold whitespace-nowrap">🏫 Jurusan</button>
-        <button onclick="showTab('kebutuhan')" data-tab="kebutuhan" class="tab-btn px-5 py-3 text-sm font-semibold whitespace-nowrap"> Kebutuhan</button>
+        <button onclick="showTab('kebutuhan')" data-tab="kebutuhan" class="tab-btn px-5 py-3 text-sm font-semibold whitespace-nowrap">📦 Kebutuhan</button>
         <button onclick="showTab('rab')" data-tab="rab" class="tab-btn px-5 py-3 text-sm font-semibold whitespace-nowrap">💰 RAB</button>
         <button onclick="showTab('pengaturan')" data-tab="pengaturan" class="tab-btn px-5 py-3 text-sm font-semibold whitespace-nowrap">⚙️ Pengaturan</button>
       </div>
@@ -174,7 +153,7 @@
 <section id="tab-dashboard" class="tab-content fade-in">
   <div class="mb-6">
     <h2 class="text-3xl font-extrabold text-gray-800">Dashboard Ringkasan</h2>
-    <p class="text-gray-500 text-sm mt-1">Pantau kebutuhan bengkel Anda secara real-time</p>
+    <p class="text-gray-500 text-sm mt-1">Pantau kebutuhan bengkel Anda secara real-time ☁️</p>
   </div>
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
     <div class="bg-white rounded-2xl shadow-lg card-hover p-5 relative overflow-hidden">
@@ -189,7 +168,7 @@
     <div class="bg-white rounded-2xl shadow-lg card-hover p-5 relative overflow-hidden">
       <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full gradient-green opacity-20"></div>
       <div class="relative">
-        <div class="stat-icon gradient-green text-white mb-3"></div>
+        <div class="stat-icon gradient-green text-white mb-3">📦</div>
         <div class="text-xs text-gray-500 font-semibold uppercase tracking-wide">Total Item</div>
         <div class="text-4xl font-extrabold text-gray-800 mt-1" id="statItem">0</div>
         <div class="text-xs text-green-600 mt-2 font-medium">Alat & Bahan</div>
@@ -217,8 +196,8 @@
   <div class="grid lg:grid-cols-5 gap-4">
     <div class="lg:col-span-3 bg-white rounded-2xl shadow-lg p-6">
       <div class="flex items-center justify-between mb-5">
-        <div><h3 class="font-bold text-gray-800 text-lg"> Anggaran per Jurusan</h3><p class="text-xs text-gray-500">Distribusi anggaran kebutuhan</p></div>
-        <div class="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-white text-xl"></div>
+        <div><h3 class="font-bold text-gray-800 text-lg">📊 Anggaran per Jurusan</h3><p class="text-xs text-gray-500">Distribusi anggaran kebutuhan</p></div>
+        <div class="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-white text-xl">💰</div>
       </div>
       <div id="chartJurusan" class="space-y-4"></div>
     </div>
@@ -262,10 +241,10 @@
       <div><h3 class="font-bold text-gray-800">Filter & Pencarian</h3><p class="text-xs text-gray-500">Temukan item dengan cepat</p></div>
     </div>
     <div class="grid md:grid-cols-4 gap-3">
-      <div><label class="text-xs text-gray-600 font-semibold mb-1 block"> Jurusan</label><select id="filterJurusan" onchange="renderKebutuhan()" class="input-field w-full rounded-lg px-3 py-2 text-sm"><option value="">Semua Jurusan</option></select></div>
-      <div><label class="text-xs text-gray-600 font-semibold mb-1 block"> Jenis</label><select id="filterJenis" onchange="renderKebutuhan()" class="input-field w-full rounded-lg px-3 py-2 text-sm"><option value="">Semua Jenis</option><option value="Alat">🔧 Alat</option><option value="Bahan">📦 Bahan</option></select></div>
-      <div><label class="text-xs text-gray-600 font-semibold mb-1 block">🎯 Prioritas</label><select id="filterPrioritas" onchange="renderKebutuhan()" class="input-field w-full rounded-lg px-3 py-2 text-sm"><option value="">Semua Prioritas</option><option value="Tinggi">🔴 Tinggi</option><option value="Sedang"> Sedang</option><option value="Rendah">🟢 Rendah</option></select></div>
-      <div><label class="text-xs text-gray-600 font-semibold mb-1 block"> Cari</label><input type="text" id="filterCari" oninput="renderKebutuhan()" placeholder="Ketik nama item..." class="input-field w-full rounded-lg px-3 py-2 text-sm"></div>
+      <div><label class="text-xs text-gray-600 font-semibold mb-1 block">🏫 Jurusan</label><select id="filterJurusan" onchange="renderKebutuhan()" class="input-field w-full rounded-lg px-3 py-2 text-sm"><option value="">Semua Jurusan</option></select></div>
+      <div><label class="text-xs text-gray-600 font-semibold mb-1 block">📦 Jenis</label><select id="filterJenis" onchange="renderKebutuhan()" class="input-field w-full rounded-lg px-3 py-2 text-sm"><option value="">Semua Jenis</option><option value="Alat">🔧 Alat</option><option value="Bahan">📦 Bahan</option></select></div>
+      <div><label class="text-xs text-gray-600 font-semibold mb-1 block">🎯 Prioritas</label><select id="filterPrioritas" onchange="renderKebutuhan()" class="input-field w-full rounded-lg px-3 py-2 text-sm"><option value="">Semua Prioritas</option><option value="Tinggi">🔴 Tinggi</option><option value="Sedang">🟡 Sedang</option><option value="Rendah">🟢 Rendah</option></select></div>
+      <div><label class="text-xs text-gray-600 font-semibold mb-1 block">🔎 Cari</label><input type="text" id="filterCari" oninput="renderKebutuhan()" placeholder="Ketik nama item..." class="input-field w-full rounded-lg px-3 py-2 text-sm"></div>
     </div>
   </div>
   <div id="kebutuhanContainer"></div>
@@ -277,15 +256,15 @@
     <div><h2 class="text-3xl font-extrabold text-gray-800">Rencana Anggaran Biaya</h2><p class="text-gray-500 text-sm mt-1">Dokumen resmi kebutuhan bengkel</p></div>
     <div class="flex gap-2 flex-wrap">
       <button onclick="openRABSelector()" class="btn btn-primary px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2">🔄 Generate RAB</button>
-      <button onclick="exportWord()" class="btn btn-word px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2"><span class="text-lg"></span> Word</button>
+      <button onclick="exportWord()" class="btn btn-word px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2"><span class="text-lg">📄</span> Word</button>
       <button onclick="exportExcel()" class="btn btn-success px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2">📊 Excel</button>
-      <button onclick="window.print()" class="btn bg-gray-700 hover:bg-gray-800 text-white px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2">️ Cetak/PDF</button>
+      <button onclick="window.print()" class="btn bg-gray-700 hover:bg-gray-800 text-white px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2">🖨️ Cetak/PDF</button>
     </div>
   </div>
   <div id="rabArea" class="print-area bg-white rounded-2xl shadow-xl p-6 md:p-10">
     <div id="rabContent" class="text-sm">
       <div class="empty-state">
-        <div class="empty-state-icon"></div>
+        <div class="empty-state-icon">📋</div>
         <h3 class="text-xl font-bold text-gray-700 mb-2">Belum Ada RAB</h3>
         <p class="text-gray-500 mb-4">Klik tombol "Generate RAB" untuk menyusun laporan resmi</p>
         <button onclick="openRABSelector()" class="btn btn-primary px-6 py-3 rounded-xl font-semibold">💰 Mulai Generate RAB</button>
@@ -335,7 +314,7 @@
               <ul class="list-disc ml-3 space-y-1">
                 <li>Format: PNG (transparan) atau JPG</li>
                 <li>Ukuran ideal: 200x200 px</li>
-                <li>Logo akan tersimpan otomatis di browser</li>
+                <li>Logo tersimpan permanen di cloud (Cloudinary)</li>
               </ul>
             </div>
           </div>
@@ -372,12 +351,16 @@
     <div class="bg-white rounded-2xl shadow-lg p-6 card-hover lg:col-span-2">
       <div class="flex items-center gap-3 mb-5 pb-4 border-b">
         <div class="w-12 h-12 rounded-xl gradient-orange flex items-center justify-center text-2xl text-white">💾</div>
-        <div><h3 class="font-bold text-gray-800 text-lg">Backup & Restore</h3><p class="text-xs text-gray-500">Amankan data Anda secara berkala</p></div>
+        <div><h3 class="font-bold text-gray-800 text-lg">Backup & Migrasi</h3><p class="text-xs text-gray-500">Amankan data Anda & pindahkan dari versi lama</p></div>
       </div>
-      <div class="grid md:grid-cols-3 gap-3">
-        <button onclick="exportJSON()" class="btn btn-success py-3 rounded-xl font-semibold flex items-center justify-center gap-2"> Download Backup</button>
-        <label class="btn btn-warning py-3 rounded-xl font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-lg"> Restore dari File<input type="file" accept=".json" onchange="importJSON(event)" class="hidden"></label>
+      <div class="grid md:grid-cols-4 gap-3">
+        <button onclick="exportJSON()" class="btn btn-success py-3 rounded-xl font-semibold flex items-center justify-center gap-2">📥 Download Backup</button>
+        <label class="btn btn-warning py-3 rounded-xl font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-lg">📤 Restore dari File<input type="file" accept=".json" onchange="importJSON(event)" class="hidden"></label>
+        <button onclick="migrateFromLocalStorage()" class="btn btn-primary py-3 rounded-xl font-semibold flex items-center justify-center gap-2">🔄 Migrasi Data Lama</button>
         <button onclick="resetAll()" class="btn btn-danger py-3 rounded-xl font-semibold flex items-center justify-center gap-2">🗑️ Hapus Semua Data</button>
+      </div>
+      <div class="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-100 text-xs text-blue-800">
+        <strong>ℹ️ Info Cloud:</strong> Data SIRAB tersimpan di Firebase Firestore. Tombol "Migrasi Data Lama" memindahkan data dari localStorage browser ini ke cloud. Data akan sinkron otomatis dengan SIBENG & SILAKIN.
       </div>
     </div>
   </div>
@@ -422,7 +405,7 @@
       <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Jumlah <span class="text-red-500">*</span></label><input type="number" id="kebutuhanQty" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" min="0" step="any" value="1"></div>
       <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Satuan <span class="text-red-500">*</span></label><input type="text" id="kebutuhanSatuan" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="Unit/Set/Liter/Pcs" list="listSatuan"><datalist id="listSatuan"><option value="Unit"><option value="Set"><option value="Pcs"><option value="Buah"><option value="Liter"><option value="Kg"><option value="Meter"><option value="Pack"><option value="Box"><option value="Lembar"><option value="Botol"></datalist></div>
       <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Harga Satuan (Rp) <span class="text-red-500">*</span></label><input type="number" id="kebutuhanHarga" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" min="0" value="0"></div>
-      <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Prioritas <span class="text-red-500">*</span></label><select id="kebutuhanPrioritas" class="input-field w-full rounded-lg px-3 py-2.5 text-sm"><option value="Tinggi"> Tinggi</option><option value="Sedang">🟡 Sedang</option><option value="Rendah">🟢 Rendah</option></select></div>
+      <div><label class="text-xs text-gray-600 font-semibold mb-1 block">Prioritas <span class="text-red-500">*</span></label><select id="kebutuhanPrioritas" class="input-field w-full rounded-lg px-3 py-2.5 text-sm"><option value="Tinggi">🔴 Tinggi</option><option value="Sedang">🟡 Sedang</option><option value="Rendah">🟢 Rendah</option></select></div>
       <div class="md:col-span-2"><label class="text-xs text-gray-600 font-semibold mb-1 block">Keterangan</label><textarea id="kebutuhanKet" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" rows="2" placeholder="Spesifikasi, merek, catatan..."></textarea></div>
     </div>
     <div class="flex justify-end gap-2 mt-6">
@@ -458,14 +441,34 @@
 
 <footer class="text-center text-xs text-gray-500 py-8 no-print">
   <div class="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow">
-    <span>© 2026</span> <span class="font-bold text-gray-700">SMKN 2 Dompu</span> <span>• SIRAB Bengkel v2.4</span>
+    <span>© 2026</span> <span class="font-bold text-gray-700">SMKN 2 Dompu</span> <span>• SIRAB Bengkel v3.0 Cloud</span>
   </div>
 </footer>
 
 <script>
+// ==================== FIREBASE CONFIG ====================
+const firebaseConfig = {
+  apiKey: "AIzaSyAjP4UW2iYZ-qO3JrPxO6XAjxc7ZUGJ7EU",
+  authDomain: "sibeng-smkn2dompu.firebaseapp.com",
+  projectId: "sibeng-smkn2dompu",
+  storageBucket: "sibeng-smkn2dompu.firebasestorage.app",
+  messagingSenderId: "29646384482",
+  appId: "1:29646384482:web:8bac6da722134cfd64503b"
+};
+
+// ==================== CLOUDINARY CONFIG ====================
+const CLOUDINARY_CONFIG = {
+  cloudName: 'rbxpbias',
+  uploadPreset: 'sibeng-upload'
+};
+
+// ==================== INISIALISASI FIREBASE ====================
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
 // ==================== TOAST ====================
 function toast(msg, type = 'success') {
-  const icons = { success: '✅', error: '', info: 'ℹ️', warning: '⚠️' };
+  const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
   const t = document.createElement('div');
   t.className = `toast toast-${type}`;
   t.innerHTML = `<span class="text-2xl">${icons[type]}</span><span>${msg}</span>`;
@@ -496,36 +499,120 @@ let DB = {
   kebutuhan: []
 };
 
-function loadDB() {
-  const saved = localStorage.getItem('sirab_db');
-  if (saved) { try { DB = JSON.parse(saved); } catch(e) { console.error(e); } }
-  DB.settings = DB.settings || {};
-  DB.jurusan = DB.jurusan || [];
-  DB.kebutuhan = DB.kebutuhan || [];
-}
-function saveDB() { localStorage.setItem('sirab_db', JSON.stringify(DB)); }
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function rp(n) { return 'Rp ' + (Number(n)||0).toLocaleString('id-ID'); }
 
+function updateSyncStatus(status) {
+  const el = document.getElementById('syncStatus');
+  if (el) el.textContent = status;
+}
+
+// ==================== CLOUDINARY UPLOAD ====================
+async function compressImage(file, maxWidth = 400, quality = 0.8) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = (event) => {
+      const img = new Image();
+      img.src = event.target.result;
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let width = img.width;
+        let height = img.height;
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/png', quality));
+      };
+      img.onerror = reject;
+    };
+    reader.onerror = reject;
+  });
+}
+
+async function uploadToCloudinary(file) {
+  const compressedBase64 = await compressImage(file, 400, 0.8);
+  const response = await fetch(compressedBase64);
+  const blob = await response.blob();
+  const formData = new FormData();
+  formData.append('file', blob, 'logo.png');
+  formData.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset);
+  formData.append('folder', 'sibeng-smkn2dompu/sirab');
+  const uploadUrl = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/image/upload`;
+  const uploadResponse = await fetch(uploadUrl, { method: 'POST', body: formData });
+  if (!uploadResponse.ok) throw new Error('Upload gagal: ' + uploadResponse.statusText);
+  const data = await uploadResponse.json();
+  return data.secure_url;
+}
+
+// ==================== FIRESTORE CRUD ====================
+async function saveToFirestore(collection, id, data) {
+  if (id) {
+    await db.collection(collection).doc(id).set(data, { merge: true });
+    return id;
+  } else {
+    const docRef = await db.collection(collection).add(data);
+    return docRef.id;
+  }
+}
+
+async function deleteFromFirestore(collection, id) {
+  await db.collection(collection).doc(id).delete();
+}
+
+// ==================== REAL-TIME LISTENERS ====================
+function setupRealtimeListeners() {
+  db.collection('sirab_settings').doc('main').onSnapshot(doc => {
+    if (doc.exists) {
+      DB.settings = { ...DB.settings, ...doc.data() };
+      updateHeader();
+      updateLogoPreview('kiri');
+      updateLogoPreview('kanan');
+      if (!document.getElementById('tab-pengaturan').classList.contains('hidden')) loadSettingsForm();
+    }
+    updateSyncStatus('Sinkron');
+  }, err => { console.error(err); updateSyncStatus('Offline'); });
+
+  db.collection('sirab_jurusan').onSnapshot(snapshot => {
+    DB.jurusan = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    if (!document.getElementById('tab-jurusan').classList.contains('hidden')) renderJurusan();
+    if (!document.getElementById('tab-dashboard').classList.contains('hidden')) renderDashboard();
+    if (!document.getElementById('tab-kebutuhan').classList.contains('hidden')) renderKebutuhan();
+  });
+
+  db.collection('sirab_kebutuhan').onSnapshot(snapshot => {
+    DB.kebutuhan = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    if (!document.getElementById('tab-kebutuhan').classList.contains('hidden')) renderKebutuhan();
+    if (!document.getElementById('tab-dashboard').classList.contains('hidden')) renderDashboard();
+  });
+}
+
 // ==================== LOGO UPLOAD ====================
-function uploadLogo(posisi, event) {
+async function uploadLogo(posisi, event) {
   const file = event.target.files[0];
   if (!file) return;
   if (!file.type.startsWith('image/')) { toast('File harus berupa gambar!', 'error'); return; }
-  if (file.size > 2 * 1024 * 1024) { toast('Ukuran file maksimal 2MB!', 'error'); return; }
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    DB.settings[posisi === 'kiri' ? 'logoKiri' : 'logoKanan'] = e.target.result;
-    saveDB();
+  if (file.size > 5 * 1024 * 1024) { toast('Ukuran file maksimal 5MB!', 'error'); return; }
+  toast('Sedang upload logo ke cloud...', 'info');
+  try {
+    const imageUrl = await uploadToCloudinary(file);
+    DB.settings[posisi === 'kiri' ? 'logoKiri' : 'logoKanan'] = imageUrl;
+    await saveToFirestore('sirab_settings', 'main', DB.settings);
     updateLogoPreview(posisi);
     toast(`Logo ${posisi} berhasil diupload!`, 'success');
-  };
-  reader.readAsDataURL(file);
+  } catch (err) {
+    toast('Gagal upload: ' + err.message, 'error');
+  }
 }
-function removeLogo(posisi) {
+async function removeLogo(posisi) {
   if (!confirm(`Hapus logo ${posisi}?`)) return;
   DB.settings[posisi === 'kiri' ? 'logoKiri' : 'logoKanan'] = '';
-  saveDB();
+  await saveToFirestore('sirab_settings', 'main', DB.settings);
   updateLogoPreview(posisi);
   toast(`Logo ${posisi} dihapus`, 'info');
 }
@@ -571,28 +658,27 @@ function openJurusanModal(id = null) {
   }
   document.getElementById('modalJurusan').classList.add('show');
 }
-function saveJurusan() {
+async function saveJurusan() {
   const id = document.getElementById('jurusanId').value;
   const nama = document.getElementById('jurusanNama').value.trim();
   const kepala = document.getElementById('jurusanKepala').value.trim();
   if (!nama) { toast('Nama jurusan wajib diisi!', 'error'); return; }
-  if (id) {
-    const j = DB.jurusan.find(x => x.id === id);
-    j.nama = nama; j.kepala = kepala;
-    toast('Jurusan berhasil diperbarui!', 'success');
-  } else {
-    DB.jurusan.push({ id: uid(), nama, kepala });
-    toast('Jurusan baru ditambahkan!', 'success');
-  }
-  saveDB(); closeModal('modalJurusan'); renderJurusan();
+  try {
+    await saveToFirestore('sirab_jurusan', id, { nama, kepala });
+    toast(id ? 'Jurusan diperbarui!' : 'Jurusan baru ditambahkan!', 'success');
+    closeModal('modalJurusan');
+  } catch (err) { toast('Gagal: ' + err.message, 'error'); }
 }
-function deleteJurusan(id) {
+async function deleteJurusan(id) {
   const j = DB.jurusan.find(x => x.id === id);
   const count = DB.kebutuhan.filter(k => k.jurusanId === id).length;
   if (!confirm(`Hapus jurusan "${j.nama}"?\n${count} item kebutuhan terkait juga akan dihapus.`)) return;
-  DB.jurusan = DB.jurusan.filter(x => x.id !== id);
-  DB.kebutuhan = DB.kebutuhan.filter(k => k.jurusanId !== id);
-  saveDB(); toast('Jurusan dihapus', 'info'); renderJurusan();
+  try {
+    const kb = DB.kebutuhan.filter(k => k.jurusanId === id);
+    for (const k of kb) await deleteFromFirestore('sirab_kebutuhan', k.id);
+    await deleteFromFirestore('sirab_jurusan', id);
+    toast('Jurusan dihapus', 'info');
+  } catch (err) { toast('Gagal: ' + err.message, 'error'); }
 }
 function renderJurusan() {
   const container = document.getElementById('jurusanContainer');
@@ -646,8 +732,9 @@ function openKebutuhanModal(id = null) {
   document.getElementById('kebutuhanPrioritas').value = 'Sedang';
   document.getElementById('kebutuhanKet').value = '';
   document.getElementById('judulKebutuhan').textContent = 'Tambah Kebutuhan';
+  // 🐛 BUG FIX: tag <option> ditutup dengan benar
   const kategoriSet = [...new Set(DB.kebutuhan.map(k => k.kategori).filter(Boolean))];
-  document.getElementById('listKategori').innerHTML = kategoriSet.map(k => `<option value="${k}">`).join('');
+  document.getElementById('listKategori').innerHTML = kategoriSet.map(k => `<option value="${k}"></option>`).join('');
   if (id) {
     const k = DB.kebutuhan.find(x => x.id === id);
     if (k) {
@@ -666,7 +753,7 @@ function openKebutuhanModal(id = null) {
   }
   document.getElementById('modalKebutuhan').classList.add('show');
 }
-function saveKebutuhan() {
+async function saveKebutuhan() {
   const id = document.getElementById('kebutuhanId').value;
   const data = {
     jurusanId: document.getElementById('kebutuhanJurusan').value,
@@ -681,20 +768,18 @@ function saveKebutuhan() {
   };
   if (!data.nama) { toast('Nama item wajib diisi!', 'error'); return; }
   if (!data.satuan) { toast('Satuan wajib diisi!', 'error'); return; }
-  if (id) {
-    const k = DB.kebutuhan.find(x => x.id === id);
-    Object.assign(k, data);
-    toast('Item berhasil diperbarui!', 'success');
-  } else {
-    DB.kebutuhan.push({ id: uid(), ...data });
-    toast('Kebutuhan baru ditambahkan!', 'success');
-  }
-  saveDB(); closeModal('modalKebutuhan'); renderKebutuhan();
+  try {
+    await saveToFirestore('sirab_kebutuhan', id, data);
+    toast(id ? 'Item diperbarui!' : 'Kebutuhan baru ditambahkan!', 'success');
+    closeModal('modalKebutuhan');
+  } catch (err) { toast('Gagal: ' + err.message, 'error'); }
 }
-function deleteKebutuhan(id) {
+async function deleteKebutuhan(id) {
   if (!confirm('Hapus item kebutuhan ini?')) return;
-  DB.kebutuhan = DB.kebutuhan.filter(k => k.id !== id);
-  saveDB(); toast('Item dihapus', 'info'); renderKebutuhan();
+  try {
+    await deleteFromFirestore('sirab_kebutuhan', id);
+    toast('Item dihapus', 'info');
+  } catch (err) { toast('Gagal: ' + err.message, 'error'); }
 }
 function renderKebutuhan() {
   const fJur = document.getElementById('filterJurusan');
@@ -804,7 +889,7 @@ function renderDashboard() {
   const topEl = document.getElementById('topItem');
   if (top.length === 0) { topEl.innerHTML = `<div class="text-center py-8"><div class="text-5xl mb-2">🏆</div><p class="text-gray-500 text-sm">Belum ada data</p></div>`; }
   else {
-    const medals = ['🥇', '', '🥉', '🏅', '🏅'];
+    const medals = ['🥇', '🥈', '🥉', '🏅', '🏅'];
     topEl.innerHTML = top.map((k,i) => {
       const j = DB.jurusan.find(x => x.id === k.jurusanId);
       return `<div class="flex items-center justify-between p-3 rounded-xl bg-gradient-to-r from-gray-50 to-white hover:shadow-md transition">
@@ -834,7 +919,7 @@ function openRABSelector() {
     </label>`;
   }).join('');
   const validJurusan = DB.jurusan.filter(j => DB.kebutuhan.some(k => k.jurusanId === j.id));
-  if (validJurusan.length === 0) { body.innerHTML = `<div class="text-center py-6"><div class="text-5xl mb-2"></div><p class="text-gray-500 text-sm">Belum ada jurusan yang memiliki data kebutuhan</p></div>`; }
+  if (validJurusan.length === 0) { body.innerHTML = `<div class="text-center py-6"><div class="text-5xl mb-2">📭</div><p class="text-gray-500 text-sm">Belum ada jurusan yang memiliki data kebutuhan</p></div>`; }
   updateRABSelectorInfo();
   document.getElementById('modalRABSelector').classList.add('show');
 }
@@ -858,7 +943,7 @@ function executeGenerateRAB() {
   generateRAB(selectedIds);
 }
 
-// ==================== 🆕 KOP SURAT - FIXED ====================
+// ==================== KOP SURAT ====================
 function generateKopSurat() {
   const s = DB.settings;
   const logoKiri = s.logoKiri ? `<img src="${s.logoKiri}" class="kop-logo" alt="Logo">` : `<div class="kop-logo-placeholder">Logo<br>NTB</div>`;
@@ -892,13 +977,12 @@ function generateRAB(selectedJurusanIds) {
   const selectedJurusan = DB.jurusan.filter(j => selectedJurusanIds.includes(j.id));
   let scopeText = '';
   if (selectedJurusan.length === DB.jurusan.filter(j => DB.kebutuhan.some(k => k.jurusanId === j.id)).length) {
-    scopeText = ' Semua Jurusan';
+    scopeText = '📋 Semua Jurusan';
   } else if (selectedJurusan.length === 1) {
     scopeText = '📋 ' + selectedJurusan[0].nama;
   } else {
     scopeText = '📋 ' + selectedJurusan.length + ' Jurusan: ' + selectedJurusan.map(j => j.nama).join(', ');
   }
-
   let html = '';
   html += generateKopSurat();
   html += `
@@ -909,11 +993,9 @@ function generateRAB(selectedJurusanIds) {
       <p class="text-xs text-indigo-600 mt-1 font-semibold">${scopeText}</p>
     </div>
   `;
-
   let grandTotal = 0;
   let grandNo = 0;
   const sectionLabels = ['A','B','C','D','E','F','G','H','I','J'];
-
   selectedJurusanIds.forEach((jid, jIdx) => {
     const j = DB.jurusan.find(x => x.id === jid);
     if (!j) return;
@@ -961,7 +1043,6 @@ function generateRAB(selectedJurusanIds) {
       </div>
     `;
   });
-
   const ppn = DB.settings.ppn || 0;
   const ppnVal = grandTotal * ppn / 100;
   const totalAkhir = grandTotal + ppnVal;
@@ -969,7 +1050,6 @@ function generateRAB(selectedJurusanIds) {
   const nipKakorli = DB.settings.nipKakorli || '____________________';
   const kepala = DB.settings.kepala || '_______________________';
   const nipKepala = DB.settings.nip || '____________________';
-
   html += `
     <div class="mt-8 border-t-4 border-double border-gray-300 pt-5">
       <table class="w-full text-sm">
@@ -999,114 +1079,48 @@ function generateRAB(selectedJurusanIds) {
       </div>
     </div>
   `;
-
   document.getElementById('rabContent').innerHTML = html;
   toast('RAB berhasil dibuat dengan kop surat resmi!', 'success');
   showTab('rab');
 }
 
-// ==================== EXPORT WORD (FIXED) ====================
+// ==================== EXPORT WORD ====================
 function exportWord() {
   const content = document.getElementById('rabContent').innerHTML;
-  if (!content || content.includes('empty-state')) {
-    toast('Generate RAB terlebih dahulu!', 'warning');
-    return;
-  }
-
+  if (!content || content.includes('empty-state')) { toast('Generate RAB terlebih dahulu!', 'warning'); return; }
   const s = DB.settings;
   const sekolah = s.sekolah || 'SMK NEGERI 2 DOMPU';
   const tahun = s.tahun || '2026/2027';
   const tglCetak = new Date().toLocaleDateString('id-ID', {day:'numeric',month:'long',year:'numeric'});
-
   const wordHeader = `
-    <html xmlns:o='urn:schemas-microsoft-com:office:office'
-          xmlns:w='urn:schemas-microsoft-com:office:word'
-          xmlns='http://www.w3.org/TR/REC-html40'>
-    <head>
-      <meta charset='utf-8'>
-      <meta name='ProgId' content='Word.Document'>
-      <meta name='Generator' content='Microsoft Word 15'>
-      <title>RAB ${sekolah} - ${tahun}</title>
-      <!--[if gte mso 9]>
-      <xml>
-        <w:WordDocument>
-          <w:View>Print</w:View>
-          <w:Zoom>100</w:Zoom>
-          <w:DoNotOptimizeForBrowser/>
-        </w:WordDocument>
-      </xml>
-      <![endif]-->
-      <style>
-        @page { size: A4; margin: 2cm 2cm 2cm 2cm; }
-        body { font-family: 'Times New Roman', Times, serif; font-size: 12pt; line-height: 1.5; color: #000; margin: 0; padding: 0; }
-        table { border-collapse: collapse; width: 100%; margin-bottom: 10pt; }
-        th, td { border: 1px solid #000; padding: 4pt 6pt; font-size: 11pt; vertical-align: middle; }
-        th { background-color: #e0e0e0; font-weight: bold; text-align: center; }
-        .kop-surat { border-bottom: 3px double #000; padding-bottom: 10pt; margin-bottom: 15pt; }
-        .kop-surat-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-        .kop-surat-table td { border: none; padding: 2pt 4pt; vertical-align: middle; }
-        .kop-logo { width: 70px; height: 70px; }
-        .kop-logo-placeholder { width: 70px; height: 70px; border: 1px dashed #999; display: table-cell; text-align: center; vertical-align: middle; font-size: 9pt; color: #666; }
-        .kop-text { text-align: center; line-height: 1.25; }
-        .kop-text .provinsi,
-        .kop-text .dinas {
-          font-size: 11pt;
-          font-weight: bold;
-          white-space: nowrap;
-          letter-spacing: 0.3pt;
-        }
-        .kop-text .sekolah {
-          font-size: 14pt;
-          font-weight: bold;
-          letter-spacing: 1pt;
-          margin: 3pt 0;
-          text-decoration: underline;
-          white-space: nowrap;
-        }
-        .kop-text .alamat { font-size: 9pt; white-space: nowrap; }
-        .kop-text .kontak { font-size: 8pt; white-space: nowrap; }
-        h1, h2, h3 { text-align: center; margin: 10pt 0; }
-        h1 { font-size: 14pt; text-decoration: underline; }
-        h2 { font-size: 12pt; }
-        p { margin: 5pt 0; }
-        .text-right { text-align: right; }
-        .text-center { text-align: center; }
-        .text-bold { font-weight: bold; }
-        .no-border td, .no-border th { border: none; }
-        .italic { font-style: italic; }
-        .small { font-size: 10pt; }
-        .bg-gray { background-color: #f0f0f0; }
-        .bg-yellow { background-color: #fff9c4; }
-        .bg-blue { background-color: #e3f2fd; }
-        .mt-large { margin-top: 40pt; }
-        .signature-box { text-align: center; margin-top: 30pt; }
-        .signature-space { height: 70pt; }
-        .underline-name { border-bottom: 1px solid #000; display: inline-block; padding: 0 20pt; font-weight: bold; }
-      </style>
-    </head>
-    <body>
-  `;
-
-  const wordFooter = `
-      <div class="mt-large small" style="text-align: right; color: #666;">
-        Dicetak: ${tglCetak} | SIRAB Bengkel SMKN 2 Dompu
-      </div>
-    </body>
-    </html>
-  `;
-
-  const fullHtml = wordHeader + content + wordFooter;
-  const blob = new Blob(['\ufeff', fullHtml], { type: 'application/msword' });
+    <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+    <head><meta charset='utf-8'><meta name='ProgId' content='Word.Document'><meta name='Generator' content='Microsoft Word 15'>
+    <title>RAB ${sekolah} - ${tahun}</title>
+    <style>
+      @page { size: A4; margin: 2cm; }
+      body { font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.5; color: #000; }
+      table { border-collapse: collapse; width: 100%; margin-bottom: 10pt; }
+      th, td { border: 1px solid #000; padding: 4pt 6pt; font-size: 11pt; vertical-align: middle; }
+      th { background-color: #e0e0e0; font-weight: bold; text-align: center; }
+      .kop-surat { border-bottom: 3px double #000; padding-bottom: 10pt; margin-bottom: 15pt; }
+      .kop-surat-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+      .kop-surat-table td { border: none; padding: 2pt 4pt; vertical-align: middle; }
+      .kop-logo { width: 70px; height: 70px; }
+      .kop-logo-placeholder { width: 70px; height: 70px; border: 1px dashed #999; text-align: center; vertical-align: middle; font-size: 9pt; color: #666; }
+      .kop-text { text-align: center; line-height: 1.25; }
+      .kop-text .provinsi, .kop-text .dinas { font-size: 11pt; font-weight: bold; white-space: nowrap; }
+      .kop-text .sekolah { font-size: 14pt; font-weight: bold; text-decoration: underline; white-space: nowrap; }
+      .kop-text .alamat { font-size: 9pt; } .kop-text .kontak { font-size: 8pt; }
+      h1, h2 { text-align: center; } h1 { font-size: 14pt; text-decoration: underline; }
+    </style></head><body>`;
+  const wordFooter = `<div style="text-align:right; font-size:10pt; color:#666; margin-top:40pt;">Dicetak: ${tglCetak} | SIRAB Bengkel SMKN 2 Dompu</div></body></html>`;
+  const blob = new Blob(['\ufeff', wordHeader + content + wordFooter], { type: 'application/msword' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  const filename = `RAB_${sekolah.replace(/\s+/g,'_')}_${tahun.replace(/\//g,'-')}_${new Date().toISOString().slice(0,10)}.doc`;
   a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  toast('File Word berhasil diunduh! Buka dengan Microsoft Word.', 'success');
+  a.download = `RAB_${sekolah.replace(/\s+/g,'_')}_${tahun.replace(/\//g,'-')}_${new Date().toISOString().slice(0,10)}.doc`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+  toast('File Word berhasil diunduh!', 'success');
 }
 
 // ==================== TERBILANG ====================
@@ -1135,9 +1149,7 @@ function exportExcel() {
       rekap.push([rekap.length-4, j.nama, k.jenis, k.nama, k.kategori||'-', k.jumlah, k.satuan, k.hargaSatuan, k.jumlah*k.hargaSatuan, k.prioritas, k.keterangan||'-']);
     });
   });
-  const ws1 = XLSX.utils.aoa_to_sheet(rekap);
-  XLSX.utils.book_append_sheet(wb, ws1, 'Rekap');
-
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rekap), 'Rekap');
   const rab = [['RENCANA ANGGARAN BIAYA (RAB)'], [(DB.settings.sekolah||'SMKN 2 DOMPU')], ['Tahun Anggaran: ' + (DB.settings.tahun||'')], []];
   rab.push(['No','Uraian','Vol','Satuan','Harga Satuan','Jumlah (Rp)']);
   let no = 1;
@@ -1145,49 +1157,71 @@ function exportExcel() {
     const items = DB.kebutuhan.filter(k => k.jurusanId === j.id);
     if (items.length === 0) return;
     rab.push([``, `=== ${j.nama.toUpperCase()} ===`, ``, ``, ``, ``]);
-    items.forEach(k => {
-      rab.push([no++, k.nama + (k.keterangan?' ('+k.keterangan+')':''), k.jumlah, k.satuan, k.hargaSatuan, k.jumlah*k.hargaSatuan]);
-    });
+    items.forEach(k => { rab.push([no++, k.nama + (k.keterangan?' ('+k.keterangan+')':''), k.jumlah, k.satuan, k.hargaSatuan, k.jumlah*k.hargaSatuan]); });
   });
-  const ws2 = XLSX.utils.aoa_to_sheet(rab);
-  XLSX.utils.book_append_sheet(wb, ws2, 'RAB');
-
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rab), 'RAB');
   XLSX.writeFile(wb, `RAB_Bengkel_SMKN2_Dompu_${new Date().toISOString().slice(0,10)}.xlsx`);
   toast('File Excel berhasil diunduh!', 'success');
 }
 
 // ==================== BACKUP JSON ====================
 function exportJSON() {
-  const blob = new Blob([JSON.stringify(DB, null, 2)], {type: 'application/json'});
+  const data = { settings: DB.settings, jurusan: DB.jurusan, kebutuhan: DB.kebutuhan, exportDate: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url;
-  a.download = `backup_sirab_${new Date().toISOString().slice(0,10)}.json`;
+  a.href = url; a.download = `backup_sirab_cloud_${new Date().toISOString().slice(0,10)}.json`;
   a.click(); URL.revokeObjectURL(url);
   toast('Backup berhasil diunduh!', 'success');
 }
-function importJSON(e) {
+async function importJSON(e) {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = (ev) => {
+  reader.onload = async (ev) => {
     try {
       const data = JSON.parse(ev.target.result);
       if (!data.jurusan || !data.kebutuhan) throw new Error('Format tidak valid');
       if (!confirm('Data saat ini akan ditimpa. Lanjutkan?')) return;
-      DB = data; saveDB();
-      toast('Data berhasil direstore!', 'success');
+      toast('Sedang import ke cloud...', 'info');
+      if (data.settings) await saveToFirestore('sirab_settings', 'main', data.settings);
+      for (const j of (data.jurusan || [])) { const { id, ...rest } = j; await saveToFirestore('sirab_jurusan', id, rest); }
+      for (const k of (data.kebutuhan || [])) { const { id, ...rest } = k; await saveToFirestore('sirab_kebutuhan', id, rest); }
+      toast('Data berhasil direstore ke cloud!', 'success');
       showTab('dashboard');
     } catch(err) { toast('File tidak valid: ' + err.message, 'error'); }
   };
   reader.readAsText(file);
 }
-function resetAll() {
-  if (!confirm('⚠️ PERINGATAN: Semua data akan dihapus permanen!\n\nLanjutkan?')) return;
-  if (!confirm('Yakin? Ini adalah konfirmasi terakhir.')) return;
-  localStorage.removeItem('sirab_db');
-  toast('Semua data dihapus', 'info');
-  setTimeout(() => location.reload(), 800);
+async function resetAll() {
+  if (!confirm('⚠️ PERINGATAN: Semua data SIRAB di cloud akan dihapus permanen!\n\nLanjutkan?')) return;
+  if (!confirm('Yakin? Ini konfirmasi terakhir.')) return;
+  try {
+    toast('Sedang menghapus data cloud...', 'info');
+    for (const col of ['sirab_jurusan', 'sirab_kebutuhan']) {
+      const snapshot = await db.collection(col).get();
+      const batch = db.batch();
+      snapshot.docs.forEach(doc => batch.delete(doc.ref));
+      await batch.commit();
+    }
+    toast('Semua data dihapus', 'info');
+    setTimeout(() => location.reload(), 800);
+  } catch (err) { toast('Gagal: ' + err.message, 'error'); }
+}
+
+// ==================== MIGRASI DARI LOCALSTORAGE ====================
+async function migrateFromLocalStorage() {
+  const saved = localStorage.getItem('sirab_db');
+  if (!saved) { toast('Tidak ada data lama di localStorage', 'info'); return; }
+  if (!confirm('Migrasi data dari localStorage ke cloud?\n\nData yang sudah ada di cloud akan ditimpa.')) return;
+  try {
+    const data = JSON.parse(saved);
+    toast('Sedang migrasi ke cloud...', 'info');
+    if (data.settings) await saveToFirestore('sirab_settings', 'main', data.settings);
+    for (const j of (data.jurusan || [])) { const { id, ...rest } = j; await saveToFirestore('sirab_jurusan', id, rest); }
+    for (const k of (data.kebutuhan || [])) { const { id, ...rest } = k; await saveToFirestore('sirab_kebutuhan', id, rest); }
+    toast('Migrasi berhasil! Data sekarang ada di cloud.', 'success');
+  } catch (err) { toast('Migrasi gagal: ' + err.message, 'error'); }
 }
 
 // ==================== SETTINGS ====================
@@ -1198,7 +1232,6 @@ function loadSettingsForm() {
   document.getElementById('setAlamat').value = DB.settings.alamat || '';
   document.getElementById('setEmail').value = DB.settings.email || '';
   document.getElementById('setWebsite').value = DB.settings.website || '';
-  // Baris setBengkel dihapus karena tidak ada di HTML
   document.getElementById('setTahun').value = DB.settings.tahun || '';
   document.getElementById('setPPN').value = DB.settings.ppn || 0;
   document.getElementById('setKakorli').value = DB.settings.kakorli || '';
@@ -1208,25 +1241,24 @@ function loadSettingsForm() {
   updateLogoPreview('kiri');
   updateLogoPreview('kanan');
 }
-
-function saveSettings() {
+async function saveSettings() {
   DB.settings.provinsi = document.getElementById('setProvinsi').value;
   DB.settings.dinas = document.getElementById('setDinas').value;
   DB.settings.sekolah = document.getElementById('setSekolah').value;
   DB.settings.alamat = document.getElementById('setAlamat').value;
   DB.settings.email = document.getElementById('setEmail').value;
   DB.settings.website = document.getElementById('setWebsite').value;
-  // Baris setBengkel dihapus karena tidak ada di HTML
   DB.settings.tahun = document.getElementById('setTahun').value;
   DB.settings.ppn = parseFloat(document.getElementById('setPPN').value) || 0;
   DB.settings.kakorli = document.getElementById('setKakorli').value;
   DB.settings.nipKakorli = document.getElementById('setNIPKakorli').value;
   DB.settings.kepala = document.getElementById('setKepala').value;
   DB.settings.nip = document.getElementById('setNIP').value;
-  
-  saveDB(); 
-  updateHeader();
-  toast('Pengaturan berhasil disimpan!', 'success');
+  try {
+    await saveToFirestore('sirab_settings', 'main', DB.settings);
+    updateHeader();
+    toast('Pengaturan disimpan ke cloud!', 'success');
+  } catch (err) { toast('Gagal: ' + err.message, 'error'); }
 }
 function updateHeader() {
   document.getElementById('headerTahun').textContent = 'T.A. ' + (DB.settings.tahun || '-');
@@ -1235,27 +1267,33 @@ function updateHeader() {
 function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 
 // ==================== INIT ====================
-loadDB();
-updateHeader();
-showTab('dashboard');
-
-if (DB.jurusan.length === 0 && DB.kebutuhan.length === 0) {
-  setTimeout(() => {
-    if (confirm('🎉 Selamat datang di SIRAB Bengkel!\n\nApakah Bapak ingin menambahkan data contoh untuk mencoba aplikasi?')) {
-      const j1 = { id: uid(), nama: 'Teknik Kendaraan Ringan', kepala: 'Pak Ahmad' };
-      const j2 = { id: uid(), nama: 'Teknik Sepeda Motor', kepala: 'Pak Budi' };
-      DB.jurusan.push(j1, j2);
-      DB.kebutuhan.push(
-        { id: uid(), jurusanId: j1.id, nama: 'Kunci Ring 10mm', jenis: 'Alat', kategori: 'Perkakas Tangan', jumlah: 10, satuan: 'Unit', hargaSatuan: 45000, prioritas: 'Tinggi', keterangan: 'Merek Tekiro' },
-        { id: uid(), jurusanId: j1.id, nama: 'Oli Mesin 20W-50', jenis: 'Bahan', kategori: 'Pelumas', jumlah: 20, satuan: 'Liter', hargaSatuan: 35000, prioritas: 'Tinggi', keterangan: '' },
-        { id: uid(), jurusanId: j2.id, nama: 'Busi NGK C7HSA', jenis: 'Bahan', kategori: 'Sparepart', jumlah: 30, satuan: 'Pcs', hargaSatuan: 25000, prioritas: 'Sedang', keterangan: '' },
-        { id: uid(), jurusanId: j2.id, nama: 'Tool Kit TMM', jenis: 'Alat', kategori: 'Perkakas', jumlah: 5, satuan: 'Set', hargaSatuan: 850000, prioritas: 'Tinggi', keterangan: 'Lengkap' }
-      );
-      saveDB(); renderDashboard();
-      toast('Data contoh berhasil ditambahkan!', 'success');
+async function initApp() {
+  try {
+    updateSyncStatus('Menghubungkan...');
+    setupRealtimeListeners();
+    await new Promise(resolve => {
+      const unsub = db.collection('sirab_jurusan').onSnapshot(() => { unsub(); resolve(); });
+      setTimeout(resolve, 10000);
+    });
+    document.getElementById('loadingOverlay').style.display = 'none';
+    updateHeader();
+    showTab('dashboard');
+    const localData = localStorage.getItem('sirab_db');
+    if (localData && DB.jurusan.length === 0 && DB.kebutuhan.length === 0) {
+      setTimeout(() => {
+        if (confirm('📦 Ditemukan data lama di browser ini.\n\nMigrasikan ke cloud sekarang?')) migrateFromLocalStorage();
+      }, 1000);
     }
-  }, 500);
+  } catch (err) {
+    console.error('Init error:', err);
+    document.getElementById('loadingOverlay').innerHTML = `
+      <div class="text-6xl mb-4">⚠️</div>
+      <div class="text-lg font-bold text-gray-700">Gagal terhubung ke cloud</div>
+      <div class="text-sm text-gray-500 mb-4">${err.message}</div>
+      <button onclick="location.reload()" class="btn btn-primary px-6 py-2 rounded-xl">Coba Lagi</button>`;
+  }
 }
+initApp();
 </script>
 </body>
 </html>
