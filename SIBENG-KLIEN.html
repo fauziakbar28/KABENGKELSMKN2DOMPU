@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peminjaman Alat - Bengkel SMKN 2 Dompu</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { font-family: 'Inter', 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: linear-gradient(135deg, #ecfeff 0%, #f0fdf4 50%, #fefce8 100%); min-height: 100vh; }
+  .gradient-primary { background: linear-gradient(135deg, #0891b2 0%, #059669 100%); }
+  .gradient-teal { background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); }
+  .gradient-green { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+  .gradient-rose { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%); }
+  .gradient-amber { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+  
+  .tab-btn { transition: all 0.3s; }
+  .tab-btn.active { background: linear-gradient(135deg, #0891b2, #059669); color: white; box-shadow: 0 4px 15px rgba(8,145,178,0.4); }
+  
+  .card-hover { transition: all 0.3s; }
+  .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -10px rgba(0,0,0,0.15); }
+  
+  .btn { transition: all 0.2s; }
+  .btn:active { transform: scale(0.95); }
+  .btn-primary { background: linear-gradient(135deg, #0891b2, #059669); color: white; box-shadow: 0 4px 15px rgba(8,145,178,0.4); }
+  .btn-primary:hover { box-shadow: 0 6px 20px rgba(8,145,178,0.6); }
+  .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: white; box-shadow: 0 4px 15px rgba(16,185,129,0.4); }
+  .btn-warning { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; box-shadow: 0 4px 15px rgba(245,158,11,0.4); }
+  .btn-danger { background: linear-gradient(135deg, #f43f5e, #e11d48); color: white; box-shadow: 0 4px 15px rgba(244,63,94,0.4); }
+  
+  .input-field { transition: all 0.2s; border: 2px solid #e5e7eb; }
+  .input-field:focus { border-color: #0891b2; box-shadow: 0 0 0 3px rgba(8,145,178,0.1); outline: none; }
+  
+  .modal { display:none; position:fixed; inset:0; z-index:100; align-items:center; justify-content:center; padding:1rem; }
+  .modal.show { display:flex; animation: fadeIn 0.2s; }
+  .modal-backdrop { position:absolute; inset:0; background:rgba(15,23,42,0.7); backdrop-filter:blur(8px); }
+  .modal-content { position:relative; animation: slideIn 0.3s cubic-bezier(0.34,1.56,0.64,1); max-height: 90vh; overflow-y: auto; }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  @keyframes slideIn { from { opacity:0; transform:scale(0.9) translateY(20px); } to { opacity:1; transform:scale(1) translateY(0); } }
+  
+  .toast { position:fixed; top:20px; left:50%; transform:translateX(-50%); z-index:200; min-width:280px; max-width:90%; padding:16px 20px; border-radius:12px; color:white; font-weight:500; box-shadow:0 10px 30px rgba(0,0,0,0.2); animation: slideDown 0.4s cubic-bezier(0.34,1.56,0.64,1); display:flex; align-items:center; gap:12px; }
+  @keyframes slideDown { from { transform:translate(-50%,-120%); opacity:0; } to { transform:translate(-50%,0); opacity:1; } }
+  .toast.hide { animation: slideUp 0.3s forwards; }
+  @keyframes slideUp { to { transform:translate(-50%,-120%); opacity:0; } }
+  .toast-success { background: linear-gradient(135deg, #10b981, #059669); }
+  .toast-error { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+  .toast-info { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+  .toast-warning { background: linear-gradient(135deg, #f59e0b, #d97706); }
+  
+  .item-img { width: 100%; height: 140px; object-fit: cover; border-radius: 12px; background: #f3f4f6; cursor: zoom-in; }
+  .item-img-placeholder { width: 100%; height: 140px; border-radius: 12px; background: linear-gradient(135deg, #f3f4f6, #e5e7eb); display: flex; align-items: center; justify-content: center; font-size: 48px; }
+  
+  .stock-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .stock-ok { background: #d1fae5; color: #065f46; }
+  .stock-low { background: #fef3c7; color: #92400e; }
+  .stock-out { background: #fee2e2; color: #991b1b; }
+  
+  .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  
+  .status-terlambat { border-left: 4px solid #ef4444; background: #fef2f2; }
+  .status-dipinjam { border-left: 4px solid #f59e0b; background: #fffbeb; }
+  
+  .lightbox { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:9999; align-items:center; justify-content:center; cursor:zoom-out; backdrop-filter:blur(5px); }
+  .lightbox.show { display:flex; animation: fadeIn 0.2s; }
+  .lightbox img { max-width: 90vw; max-height: 85vh; object-fit: contain; border-radius: 8px; }
+  .lightbox-close { position:absolute; top:20px; right:20px; color:white; font-size:40px; cursor:pointer; background:rgba(255,255,255,0.2); width:50px; height:50px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #f1f5f9; }
+  ::-webkit-scrollbar-thumb { background: linear-gradient(#06b6d4, #10b981); border-radius: 5px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="gradient-primary text-white shadow-xl">
+  <div class="container mx-auto px-4 py-4">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center text-2xl">🏭</div>
+        <div>
+          <h1 class="text-lg md:text-xl font-extrabold">Peminjaman Alat Bengkel</h1>
+          <p class="text-xs opacity-90">SMK Negeri 2 Dompu</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <div class="flex items-center gap-2 justify-end">
+          <div class="pulse-dot"></div>
+          <span class="text-xs font-semibold">LIVE</span>
+        </div>
+        <div class="text-[10px] opacity-80" id="headerDate"></div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- TABS -->
+  <nav class="bg-black/10 border-t border-white/10">
+    <div class="container mx-auto px-4 py-3">
+      <div class="flex gap-2">
+        <button onclick="showTab('pinjam')" data-tab="pinjam" class="tab-btn active flex-1 px-4 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2">
+          📤 Pinjam Alat
+        </button>
+        <button onclick="showTab('kembali')" data-tab="kembali" class="tab-btn flex-1 bg-white/10 hover:bg-white/20 px-4 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2">
+          📥 Kembalikan
+        </button>
+        <button onclick="showTab('riwayat')" data-tab="riwayat" class="tab-btn flex-1 bg-white/10 hover:bg-white/20 px-4 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2">
+          📋 Riwayat
+        </button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<!-- MAIN -->
+<main class="container mx-auto px-4 py-6">
+
+<!-- TAB: PINJAM ALAT -->
+<section id="tab-pinjam" class="tab-content">
+  <div class="mb-5">
+    <h2 class="text-xl md:text-2xl font-extrabold text-gray-800 mb-1">📤 Pinjam Alat</h2>
+    <p class="text-sm text-gray-500">Pilih alat yang ingin Anda pinjam dari daftar di bawah</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="grid grid-cols-3 gap-3 mb-5">
+    <div class="bg-white rounded-xl shadow p-3 text-center">
+      <div class="text-2xl font-extrabold text-teal-600" id="statTersedia">0</div>
+      <div class="text-[10px] text-gray-500 font-semibold uppercase">Alat Tersedia</div>
+    </div>
+    <div class="bg-white rounded-xl shadow p-3 text-center">
+      <div class="text-2xl font-extrabold text-amber-600" id="statDipinjam">0</div>
+      <div class="text-[10px] text-gray-500 font-semibold uppercase">Dipinjam</div>
+    </div>
+    <div class="bg-white rounded-xl shadow p-3 text-center">
+      <div class="text-2xl font-extrabold text-rose-600" id="statRusak">0</div>
+      <div class="text-[10px] text-gray-500 font-semibold uppercase">Rusak</div>
+    </div>
+  </div>
+
+  <!-- SEARCH & FILTER -->
+  <div class="bg-white rounded-2xl shadow p-4 mb-5">
+    <input type="text" id="searchKlien" oninput="renderAlatPinjam()" placeholder="🔍 Cari nama alat atau kode..." class="input-field w-full rounded-xl px-4 py-3 text-sm">
+    <div class="mt-3 flex gap-2 overflow-x-auto pb-1" id="filterKategoriKlien"></div>
+  </div>
+
+  <!-- GRID ALAT -->
+  <div id="gridAlatPinjam" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+</section>
+
+<!-- TAB: KEMBALIKAN ALAT -->
+<section id="tab-kembali" class="tab-content hidden">
+  <div class="mb-5">
+    <h2 class="text-xl md:text-2xl font-extrabold text-gray-800 mb-1">📥 Kembalikan Alat</h2>
+    <p class="text-sm text-gray-500">Masukkan nama Anda untuk melihat alat yang sedang dipinjam</p>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow p-5 mb-5">
+    <label class="text-xs text-gray-600 font-semibold mb-2 block">👤 Nama Peminjam</label>
+    <div class="flex gap-2">
+      <input type="text" id="searchPeminjam" placeholder="Ketik nama Anda..." class="input-field flex-1 rounded-xl px-4 py-3 text-sm">
+      <button onclick="cariPeminjaman()" class="btn btn-primary px-5 py-3 rounded-xl font-semibold text-sm whitespace-nowrap">🔍 Cari</button>
+    </div>
+  </div>
+
+  <div id="listKembali" class="space-y-3"></div>
+</section>
+
+<!-- TAB: RIWAYAT -->
+<section id="tab-riwayat" class="tab-content hidden">
+  <div class="mb-5">
+    <h2 class="text-xl md:text-2xl font-extrabold text-gray-800 mb-1">📋 Riwayat Peminjaman</h2>
+    <p class="text-sm text-gray-500">Semua aktivitas peminjaman di bengkel</p>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow p-4 mb-5">
+    <input type="text" id="searchRiwayat" oninput="renderRiwayat()" placeholder="🔍 Cari nama peminjam atau alat..." class="input-field w-full rounded-xl px-4 py-3 text-sm">
+  </div>
+
+  <div id="listRiwayat" class="space-y-2"></div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="text-center text-xs text-gray-500 py-6">
+  <div class="container mx-auto px-4">
+    <p class="mb-1">🏫 <strong>SMK Negeri 2 Dompu</strong> — Unit Produksi Bengkel</p>
+    <p class="text-[10px]">Jalan Lintas Wisata Lakey-Kareke, Kec. Dompu 84219</p>
+    <p class="text-[10px] mt-2">© 2026 SIBENG-KLIEN v1.0</p>
+  </div>
+</footer>
+
+<!-- MODAL: KONFIRMASI PINJAM -->
+<div id="modalPinjam" class="modal">
+  <div class="modal-backdrop" onclick="closeModal('modalPinjam')"></div>
+  <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 relative">
+    <div class="flex items-center gap-3 mb-4 pb-4 border-b">
+      <div class="w-12 h-12 rounded-xl gradient-teal flex items-center justify-center text-2xl text-white">📤</div>
+      <div>
+        <h3 class="text-lg font-bold text-gray-800">Konfirmasi Peminjaman</h3>
+        <p class="text-xs text-gray-500" id="pinjamItemNama">-</p>
+      </div>
+    </div>
+    
+    <input type="hidden" id="pinjamItemId">
+    <div class="mb-4 p-3 bg-teal-50 rounded-xl border border-teal-100">
+      <div class="flex justify-between text-sm">
+        <span class="text-gray-600">Stok tersedia:</span>
+        <strong class="text-teal-700" id="pinjamItemStok">0</strong>
+      </div>
+      <div class="flex justify-between text-sm mt-1">
+        <span class="text-gray-600">Satuan:</span>
+        <strong class="text-gray-800" id="pinjamItemSatuan">-</strong>
+      </div>
+    </div>
+    
+    <div class="space-y-3">
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Nama Lengkap <span class="text-red-500">*</span></label>
+        <input type="text" id="pinjamNama" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="Contoh: Ahmad Fauzi">
+      </div>
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Status</label>
+        <select id="pinjamJenis" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+          <option value="Siswa">🎓 Siswa</option>
+          <option value="Guru">👨‍🏫 Guru</option>
+          <option value="Kelas">👥 Kelas / Rombel</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs text-gray-600 font-semibold mb-1 block">Jumlah <span class="text-red-500">*</span></label>
+          <input type="number" id="pinjamJumlah" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" min="1" value="1">
+        </div>
+        <div>
+          <label class="text-xs text-gray-600 font-semibold mb-1 block">Rencana Kembali</label>
+          <input type="date" id="pinjamTglKembali" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+        </div>
+      </div>
+      <div>
+        <label class="text-xs text-gray-600 font-semibold mb-1 block">Keperluan</label>
+        <input type="text" id="pinjamKeperluan" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="Contoh: Praktek XI TKR 1">
+      </div>
+    </div>
+    
+    <div class="flex gap-2 mt-5">
+      <button onclick="closeModal('modalPinjam')" class="btn flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl font-semibold hover:bg-gray-50">Batal</button>
+      <button onclick="konfirmasiPinjam()" class="btn btn-primary flex-1 px-4 py-3 rounded-xl font-semibold">✅ Pinjam</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: KONFIRMASI KEMBALI -->
+<div id="modalKembali" class="modal">
+  <div class="modal-backdrop" onclick="closeModal('modalKembali')"></div>
+  <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 relative">
+    <div class="flex items-center gap-3 mb-4 pb-4 border-b">
+      <div class="w-12 h-12 rounded-xl gradient-green flex items-center justify-center text-2xl text-white">📥</div>
+      <div>
+        <h3 class="text-lg font-bold text-gray-800">Konfirmasi Pengembalian</h3>
+        <p class="text-xs text-gray-500" id="kembaliItemNama">-</p>
+      </div>
+    </div>
+    
+    <input type="hidden" id="kembaliLoanId">
+    <div class="mb-4 p-3 bg-amber-50 rounded-xl border border-amber-100 text-sm">
+      <div class="flex justify-between">
+        <span class="text-gray-600">Peminjam:</span>
+        <strong class="text-gray-800" id="kembaliPeminjam">-</strong>
+      </div>
+      <div class="flex justify-between mt-1">
+        <span class="text-gray-600">Dipinjam:</span>
+        <strong class="text-gray-800" id="kembaliJumlah">-</strong>
+      </div>
+    </div>
+    
+    <div>
+      <label class="text-xs text-gray-600 font-semibold mb-2 block">Kondisi Alat Saat Dikembalikan <span class="text-red-500">*</span></label>
+      <div class="space-y-2">
+        <label class="flex items-center gap-3 p-3 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-green-500 transition">
+          <input type="radio" name="kondisiKembali" value="Baik" checked class="w-5 h-5 accent-green-600">
+          <div>
+            <div class="font-semibold text-sm">✅ Baik</div>
+            <div class="text-xs text-gray-500">Alat dalam kondisi normal</div>
+          </div>
+        </label>
+        <label class="flex items-center gap-3 p-3 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-amber-500 transition">
+          <input type="radio" name="kondisiKembali" value="Rusak Ringan" class="w-5 h-5 accent-amber-500">
+          <div>
+            <div class="font-semibold text-sm">⚠️ Rusak Ringan</div>
+          </div>
+        </label>
+        <label class="flex items-center gap-3 p-3 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-rose-500 transition">
+          <input type="radio" name="kondisiKembali" value="Rusak Berat" class="w-5 h-5 accent-rose-500">
+          <div>
+            <div class="font-semibold text-sm">❌ Rusak Berat</div>
+          </div>
+        </label>
+      </div>
+    </div>
+    
+    <div class="mt-4">
+      <label class="text-xs text-gray-600 font-semibold mb-1 block">Catatan (opsional)</label>
+      <textarea id="kembaliCatatan" class="input-field w-full rounded-lg px-3 py-2 text-sm" rows="2" placeholder="Keterangan kondisi..."></textarea>
+    </div>
+    
+    <div class="flex gap-2 mt-5">
+      <button onclick="closeModal('modalKembali')" class="btn flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl font-semibold hover:bg-gray-50">Batal</button>
+      <button onclick="konfirmasiKembali()" class="btn btn-success flex-1 px-4 py-3 rounded-xl font-semibold">✅ Kembalikan</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="imageLightbox" class="lightbox" onclick="closeLightbox()">
+  <div class="lightbox-close">×</div>
+  <img src="" alt="Gambar">
+</div>
+
+<script>
+// ==================== TOAST ====================
+function toast(msg, type = 'success') {
+  const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.innerHTML = `<span class="text-2xl">${icons[type]}</span><span class="text-sm">${msg}</span>`;
+  document.body.appendChild(t);
+  setTimeout(() => { t.classList.add('hide'); setTimeout(() => t.remove(), 300); }, 3000);
+}
+
+// ==================== DATA LAYER (SINKRON DENGAN SIBENG INDUK) ====================
+let DB = { settings: {}, kategori: [], lokasi: [], items: [], movements: [], loans: [] };
+
+function loadDB() {
+  const saved = localStorage.getItem('sibeng_db');
+  if (saved) { 
+    try { DB = JSON.parse(saved); } catch(e) { console.error(e); } 
+  }
+  DB.settings = DB.settings || {};
+  DB.kategori = DB.kategori || [];
+  DB.lokasi = DB.lokasi || [];
+  DB.items = DB.items || [];
+  DB.movements = DB.movements || [];
+  DB.loans = DB.loans || [];
+}
+
+function saveDB() {
+  try {
+    localStorage.setItem('sibeng_db', JSON.stringify(DB));
+  } catch (e) {
+    if (e.name === 'QuotaExceededError') {
+      toast('Penyimpanan browser penuh!', 'error');
+    }
+  }
+}
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function tgl(s) { if (!s) return '-'; const d = new Date(s); return d.toLocaleDateString('id-ID', {day:'numeric',month:'short',year:'numeric'}); }
+function isTerlambat(loan) {
+  if (loan.status !== 'Dipinjam') return false;
+  if (!loan.tglKembaliRencana) return false;
+  return loan.tglKembaliRencana < new Date().toISOString().slice(0,10);
+}
+function getJumlahDipinjam(itemId) {
+  return DB.loans.filter(l => l.itemId === itemId && l.status !== 'Dikembalikan').reduce((s,l) => s + (l.jumlah||0), 0);
+}
+function getTersedia(it) {
+  return it.jumlah - (it.jumlahRusak||0) - getJumlahDipinjam(it.id);
+}
+
+// ==================== TAB NAVIGATION ====================
+function showTab(name) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.remove('active');
+    if (!b.classList.contains('bg-white/10')) b.classList.add('bg-white/10');
+  });
+  const btn = document.querySelector(`[data-tab="${name}"]`);
+  btn.classList.add('active');
+  btn.classList.remove('bg-white/10');
+  
+  // Refresh data setiap pindah tab (sinkron otomatis)
+  loadDB();
+  if (name === 'pinjam') renderAlatPinjam();
+  if (name === 'kembali') renderKembali();
+  if (name === 'riwayat') renderRiwayat();
+}
+
+// ==================== TAB PINJAM ====================
+function renderAlatPinjam() {
+  // Update stats
+  const totalTersedia = DB.items.filter(it => it.status === 'Aktif' && getTersedia(it) > 0).length;
+  const totalDipinjam = DB.loans.filter(l => l.status !== 'Dikembalikan').length;
+  const totalRusak = DB.items.reduce((s,it) => s + (it.jumlahRusak||0), 0);
+  document.getElementById('statTersedia').textContent = totalTersedia;
+  document.getElementById('statDipinjam').textContent = totalDipinjam;
+  document.getElementById('statRusak').textContent = totalRusak;
+  
+  // Filter kategori
+  const filterDiv = document.getElementById('filterKategoriKlien');
+  const curFilter = filterDiv.dataset.active || '';
+  filterDiv.innerHTML = `
+    <button onclick="setFilterKategori('')" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap ${curFilter === '' ? 'bg-teal-600 text-white' : 'bg-gray-100 text-gray-700'}">Semua</button>
+    ${DB.kategori.map(k => `<button onclick="setFilterKategori('${k.id}')" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap ${curFilter === k.id ? 'bg-teal-600 text-white' : 'bg-gray-100 text-gray-700'}">${k.ikon||'📦'} ${k.nama}</button>`).join('')}
+  `;
+  
+  // Filter & search
+  const search = (document.getElementById('searchKlien').value || '').toLowerCase();
+  let list = DB.items.filter(it => {
+    if (it.status === 'Dihapuskan') return false;
+    if (curFilter && it.kategoriId !== curFilter) return false;
+    if (search && !(it.nama.toLowerCase().includes(search) || it.kode.toLowerCase().includes(search))) return false;
+    return true;
+  });
+  
+  const grid = document.getElementById('gridAlatPinjam');
+  if (list.length === 0) {
+    grid.innerHTML = `<div class="col-span-full text-center py-12">
+      <div class="text-6xl mb-3">📦</div>
+      <p class="text-gray-500">Tidak ada alat yang cocok</p>
+    </div>`;
+    return;
+  }
+  
+  grid.innerHTML = list.map(it => {
+    const kat = DB.kategori.find(k => k.id === it.kategoriId);
+    const lok = DB.lokasi.find(l => l.id === it.lokasiId);
+    const tersedia = getTersedia(it);
+    const stockClass = tersedia === 0 ? 'stock-out' : (tersedia <= (it.stokMinimum||3) ? 'stock-low' : 'stock-ok');
+    const stockText = tersedia === 0 ? 'Habis' : `${tersedia} ${it.satuan}`;
+    const disabled = tersedia === 0;
+    
+    return `<div class="bg-white rounded-2xl shadow-md card-hover overflow-hidden">
+      ${it.gambar 
+        ? `<img src="${it.gambar}" class="item-img" alt="${it.nama}" onclick="openLightbox('${it.gambar}')">`
+        : `<div class="item-img-placeholder">📦</div>`
+      }
+      <div class="p-3">
+        <div class="text-[10px] text-gray-500 font-mono mb-1">${it.kode}</div>
+        <h3 class="font-bold text-gray-800 text-sm mb-2 line-clamp-2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${it.nama}</h3>
+        <div class="text-[10px] text-gray-500 mb-2">${kat?.ikon||''} ${kat?.nama||'-'} • 📍 ${lok?.nama||'-'}</div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="stock-badge ${stockClass}">${stockText}</span>
+        </div>
+        <button onclick="bukaModalPinjam('${it.id}')" ${disabled ? 'disabled' : ''} class="btn ${disabled ? 'bg-gray-300 cursor-not-allowed' : 'btn-primary'} w-full py-2 rounded-lg text-xs font-bold">
+          ${disabled ? '❌ Stok Habis' : '📤 Pinjam'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setFilterKategori(id) {
+  document.getElementById('filterKategoriKlien').dataset.active = id;
+  renderAlatPinjam();
+}
+
+function bukaModalPinjam(itemId) {
+  const it = DB.items.find(x => x.id === itemId);
+  if (!it) return;
+  const tersedia = getTersedia(it);
+  
+  document.getElementById('pinjamItemId').value = it.id;
+  document.getElementById('pinjamItemNama').textContent = `${it.kode} - ${it.nama}`;
+  document.getElementById('pinjamItemStok').textContent = `${tersedia} ${it.satuan}`;
+  document.getElementById('pinjamItemSatuan').textContent = it.satuan;
+  document.getElementById('pinjamNama').value = '';
+  document.getElementById('pinjamJumlah').value = 1;
+  document.getElementById('pinjamJumlah').max = tersedia;
+  document.getElementById('pinjamKeperluan').value = '';
+  
+  // Default tanggal kembali: 7 hari lagi
+  const next = new Date(); next.setDate(next.getDate() + 7);
+  document.getElementById('pinjamTglKembali').value = next.toISOString().slice(0,10);
+  
+  document.getElementById('modalPinjam').classList.add('show');
+}
+
+function konfirmasiPinjam() {
+  const itemId = document.getElementById('pinjamItemId').value;
+  const peminjam = document.getElementById('pinjamNama').value.trim();
+  const jenis = document.getElementById('pinjamJenis').value;
+  const jumlah = parseInt(document.getElementById('pinjamJumlah').value) || 0;
+  const tglKembali = document.getElementById('pinjamTglKembali').value;
+  const keperluan = document.getElementById('pinjamKeperluan').value.trim();
+  
+  if (!peminjam) { toast('Nama peminjam wajib diisi!', 'error'); return; }
+  if (jumlah <= 0) { toast('Jumlah minimal 1!', 'error'); return; }
+  
+  const it = DB.items.find(x => x.id === itemId);
+  const tersedia = getTersedia(it);
+  if (jumlah > tersedia) { toast(`Stok tersedia hanya ${tersedia} ${it.satuan}!`, 'error'); return; }
+  
+  const loan = {
+    id: uid(),
+    itemId: itemId,
+    peminjam: peminjam,
+    jenisPeminjam: jenis,
+    jumlah: jumlah,
+    tglPinjam: new Date().toISOString().slice(0,10),
+    tglKembaliRencana: tglKembali,
+    keterangan: keperluan,
+    status: 'Dipinjam',
+    createdAt: new Date().toISOString()
+  };
+  
+  DB.loans.push(loan);
+  DB.movements.push({
+    id: uid(), itemId: itemId, jenis: 'keluar', jumlah: jumlah,
+    tanggal: loan.tglPinjam, oleh: peminjam,
+    keterangan: `Peminjaman via Klien: ${keperluan || 'Tanpa keterangan'}`,
+    createdAt: new Date().toISOString()
+  });
+  
+  saveDB();
+  closeModal('modalPinjam');
+  toast(`✅ ${it.nama} berhasil dipinjam!`, 'success');
+  renderAlatPinjam();
+}
+
+// ==================== TAB KEMBALI ====================
+function cariPeminjaman() {
+  renderKembali();
+}
+
+function renderKembali() {
+  const nama = (document.getElementById('searchPeminjam').value || '').trim().toLowerCase();
+  const container = document.getElementById('listKembali');
+  
+  let list = DB.loans.filter(l => l.status !== 'Dikembalikan');
+  if (nama) {
+    list = list.filter(l => l.peminjam.toLowerCase().includes(nama));
+  }
+  
+  list.sort((a,b) => (b.tglPinjam || '').localeCompare(a.tglPinjam || ''));
+  
+  if (list.length === 0) {
+    container.innerHTML = `<div class="bg-white rounded-2xl shadow p-8 text-center">
+      <div class="text-6xl mb-3">${nama ? '🔍' : '📥'}</div>
+      <p class="text-gray-500">${nama ? 'Tidak ada peminjaman aktif untuk nama tersebut' : 'Masukkan nama Anda untuk melihat alat yang dipinjam'}</p>
+    </div>`;
+    return;
+  }
+  
+  container.innerHTML = list.map(l => {
+    const it = DB.items.find(x => x.id === l.itemId);
+    const terlambat = isTerlambat(l);
+    return `<div class="bg-white rounded-2xl shadow p-4 ${terlambat ? 'status-terlambat' : 'status-dipinjam'} card-hover">
+      <div class="flex items-start gap-3">
+        ${it?.gambar 
+          ? `<img src="${it.gambar}" class="w-16 h-16 rounded-lg object-cover flex-shrink-0 cursor-zoom-in" onclick="openLightbox('${it.gambar}')">`
+          : `<div class="w-16 h-16 rounded-lg bg-gray-100 flex items-center justify-center text-2xl flex-shrink-0">📦</div>`
+        }
+        <div class="flex-1 min-w-0">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="font-bold text-gray-800 text-sm truncate">${it?.nama || '[dihapus]'}</h3>
+              <p class="text-xs text-gray-500 font-mono">${it?.kode || '-'}</p>
+            </div>
+            ${terlambat ? '<span class="text-[10px] bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full font-bold whitespace-nowrap">⏰ TERLAMBAT</span>' : ''}
+          </div>
+          <div class="mt-2 text-xs space-y-1">
+            <div>👤 <strong>${l.peminjam}</strong> (${l.jenisPeminjam})</div>
+            <div>📅 Pinjam: ${tgl(l.tglPinjam)} • Kembali: ${tgl(l.tglKembaliRencana)}</div>
+            <div>🔢 Jumlah: <strong>${l.jumlah} ${it?.satuan || ''}</strong></div>
+            ${l.keterangan ? `<div class="italic text-gray-500">📝 ${l.keterangan}</div>` : ''}
+          </div>
+          <button onclick="bukaModalKembali('${l.id}')" class="btn btn-success mt-3 w-full py-2 rounded-lg text-xs font-bold">📥 Kembalikan Sekarang</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function bukaModalKembali(loanId) {
+  const l = DB.loans.find(x => x.id === loanId);
+  if (!l) return;
+  const it = DB.items.find(x => x.id === l.itemId);
+  
+  document.getElementById('kembaliLoanId').value = loanId;
+  document.getElementById('kembaliItemNama').textContent = `${it?.kode || '-'} - ${it?.nama || '-'}`;
+  document.getElementById('kembaliPeminjam').textContent = l.peminjam;
+  document.getElementById('kembaliJumlah').textContent = `${l.jumlah} ${it?.satuan || ''}`;
+  document.getElementById('kembaliCatatan').value = '';
+  document.querySelector('input[name="kondisiKembali"][value="Baik"]').checked = true;
+  
+  document.getElementById('modalKembali').classList.add('show');
+}
+
+function konfirmasiKembali() {
+  const loanId = document.getElementById('kembaliLoanId').value;
+  const kondisi = document.querySelector('input[name="kondisiKembali"]:checked').value;
+  const catatan = document.getElementById('kembaliCatatan').value.trim();
+  
+  const loan = DB.loans.find(x => x.id === loanId);
+  if (!loan) return;
+  
+  const it = DB.items.find(x => x.id === loan.itemId);
+  loan.status = 'Dikembalikan';
+  loan.tglKembaliAktual = new Date().toISOString().slice(0,10);
+  loan.kondisiKembali = kondisi;
+  
+  // Jika rusak, tambahkan ke jumlahRusak
+  if (kondisi !== 'Baik' && it) {
+    it.jumlahRusak = (it.jumlahRusak || 0) + loan.jumlah;
+    if (kondisi === 'Rusak Berat') it.kondisi = 'Rusak Berat';
+    else if (kondisi === 'Rusak Ringan' && it.kondisi === 'Baik') it.kondisi = 'Rusak Ringan';
+  }
+  
+  DB.movements.push({
+    id: uid(), itemId: loan.itemId, jenis: 'masuk', jumlah: loan.jumlah,
+    tanggal: loan.tglKembaliAktual, oleh: loan.peminjam,
+    keterangan: `Pengembalian via Klien - Kondisi: ${kondisi}${catatan ? ' | ' + catatan : ''}`,
+    createdAt: new Date().toISOString()
+  });
+  
+  saveDB();
+  closeModal('modalKembali');
+  toast(`✅ ${it?.nama || 'Alat'} berhasil dikembalikan!`, 'success');
+  renderKembali();
+}
+
+// ==================== TAB RIWAYAT ====================
+function renderRiwayat() {
+  const search = (document.getElementById('searchRiwayat').value || '').toLowerCase();
+  let list = [...DB.loans].sort((a,b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  
+  if (search) {
+    list = list.filter(l => {
+      const it = DB.items.find(x => x.id === l.itemId);
+      return l.peminjam.toLowerCase().includes(search) || 
+             (it?.nama || '').toLowerCase().includes(search) ||
+             (it?.kode || '').toLowerCase().includes(search);
+    });
+  }
+  
+  list = list.slice(0, 50); // Batasi 50 terakhir
+  
+  const container = document.getElementById('listRiwayat');
+  if (list.length === 0) {
+    container.innerHTML = `<div class="bg-white rounded-2xl shadow p-8 text-center">
+      <div class="text-6xl mb-3">📋</div>
+      <p class="text-gray-500">Belum ada riwayat peminjaman</p>
+    </div>`;
+    return;
+  }
+  
+  container.innerHTML = list.map(l => {
+    const it = DB.items.find(x => x.id === l.itemId);
+    const terlambat = isTerlambat(l);
+    const statusColor = l.status === 'Dikembalikan' ? 'bg-green-100 text-green-700' : 
+                        (terlambat ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700');
+    const statusText = l.status === 'Dikembalikan' ? '✅ Dikembalikan' : 
+                       (terlambat ? '⏰ Terlambat' : '🔄 Dipinjam');
+    
+    return `<div class="bg-white rounded-xl shadow p-3 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-xl flex-shrink-0">
+        ${it?.gambar ? `<img src="${it.gambar}" class="w-full h-full object-cover rounded-lg">` : '📦'}
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="font-semibold text-gray-800 text-sm truncate">${it?.nama || '[dihapus]'}</div>
+        <div class="text-xs text-gray-500">👤 ${l.peminjam} • ${l.jumlah} ${it?.satuan || ''}</div>
+        <div class="text-[10px] text-gray-400">${tgl(l.tglPinjam)}${l.tglKembaliAktual ? ' → ' + tgl(l.tglKembaliAktual) : ''}</div>
+      </div>
+      <span class="text-[10px] px-2 py-1 rounded-full font-bold ${statusColor} whitespace-nowrap">${statusText}</span>
+    </div>`;
+  }).join('');
+}
+
+// ==================== UTILITIES ====================
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function openLightbox(src) {
+  if (!src) return;
+  const lb = document.getElementById('imageLightbox');
+  lb.querySelector('img').src = src;
+  lb.classList.add('show');
+}
+function closeLightbox() { document.getElementById('imageLightbox').classList.remove('show'); }
+
+// ==================== AUTO-REFRESH (SINKRONISASI) ====================
+// Refresh data setiap 30 detik agar selalu up-to-date
+setInterval(() => {
+  loadDB();
+  const activeTab = document.querySelector('.tab-btn.active')?.dataset.tab;
+  if (activeTab === 'pinjam') renderAlatPinjam();
+  else if (activeTab === 'kembali') renderKembali();
+  else if (activeTab === 'riwayat') renderRiwayat();
+}, 30000);
+
+// ==================== INIT ====================
+loadDB();
+document.getElementById('headerDate').textContent = new Date().toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+renderAlatPinjam();
+</script>
+</body>
+</html>
