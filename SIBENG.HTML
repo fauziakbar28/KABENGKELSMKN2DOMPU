@@ -311,10 +311,11 @@
   </div>
   <div class="bg-white rounded-2xl shadow-lg p-4 mb-4 flex flex-wrap gap-2">
     <button onclick="filterPinjam('')" class="btn bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-semibold">Semua</button>
+    <button onclick="filterPinjam('Menunggu Persetujuan')" class="btn bg-amber-100 hover:bg-amber-200 text-amber-700 px-4 py-2 rounded-lg text-sm font-semibold">⏳ Menunggu Pinjam</button>
+    <button onclick="filterPinjam('Menunggu Kembali')" class="btn bg-sky-100 hover:bg-sky-200 text-sky-700 px-4 py-2 rounded-lg text-sm font-semibold">📥 Menunggu Kembali</button>
     <button onclick="filterPinjam('Dipinjam')" class="btn bg-amber-100 hover:bg-amber-200 text-amber-700 px-4 py-2 rounded-lg text-sm font-semibold">🔄 Dipinjam</button>
     <button onclick="filterPinjam('Terlambat')" class="btn bg-red-100 hover:bg-red-200 text-red-700 px-4 py-2 rounded-lg text-sm font-semibold">⏰ Terlambat</button>
-    <button onclick="filterPinjam('Dikembalikan')" class="btn bg-green-100 hover:bg-green-200 text-green-700 px-4 py-2 rounded-lg text-sm font-semibold">✅ Dikembalikan</button>
-    <button onclick="filterPinjam('Menunggu Persetujuan')" class="btn bg-amber-100 hover:bg-amber-200 text-amber-700 px-4 py-2 rounded-lg text-sm font-semibold">⏳ Menunggu Persetujuan</button> 
+    <button onclick="filterPinjam('Dikembalikan')" class="btn bg-green-100 hover:bg-green-200 text-green-700 px-4 py-2 rounded-lg text-sm font-semibold">✅ Dikembalikan</button> 
   </div>
   <div id="peminjamanContainer"></div>
 </section>
@@ -1318,6 +1319,66 @@ async function savePeminjaman() {
     closeModal('modalPeminjaman');
   } catch (err) { toast('Gagal: ' + err.message, 'error'); }
 }
+// 🆕 FUNGSI APPROVAL PENGEMBALIAN DARI SIBENG-KLIEN
+async function approveReturn(loanId, approve) {
+  const l = DB.loans.find(x => x.id === loanId);
+  if (!l) return;
+  const it = DB.items.find(x => x.id === l.itemId);
+  
+  if (!approve) {
+    // TOLAK PENGEMBALIAN (misal alat belum diserahkan / kondisi tidak sesuai)
+    const reason = prompt('Alasan menolak pengembalian (opsional):', '');
+    if (reason === null) return;
+    try {
+      await db.collection('sibeng_loans').doc(loanId).update({
+        returnApprovalStatus: 'rejected',
+        status: 'Dipinjam', // kembali ke status dipinjam karena belum diterima
+        returnRejectionReason: reason || 'Pengembalian ditolak oleh Kepala Bengkel'
+      });
+      toast('⚠️ Pengembalian ditolak. Alat kembali berstatus Dipinjam.', 'warning');
+    } catch (err) { toast('Gagal: ' + err.message, 'error'); }
+  } else {
+    // SETUJUI PENGEMBALIAN
+    const kondisi = l.kondisiKembali || 'Baik';
+    if (!confirm(`Terima pengembalian "${it?.nama || 'barang'}" dari ${l.peminjam}?\n\nKondisi dilaporkan: ${kondisi}\n\nStok akan dikembalikan.`)) return;
+    try {
+      // 1. Update status peminjaman jadi Dikembalikan
+      await db.collection('sibeng_loans').doc(loanId).update({
+        returnApprovalStatus: 'approved',
+        status: 'Dikembalikan',
+        tglKembaliAktual: new Date().toISOString().slice(0,10),
+        returnApprovedAt: new Date().toISOString()
+      });
+      
+      // 2. Kembalikan stok barang
+      if (it) {
+        const updateItem = { jumlah: it.jumlah + l.jumlah };
+        // 3. Jika kondisi rusak, catat jumlahRusak & update kondisi
+        if (kondisi === 'Rusak Ringan') {
+          updateItem.jumlahRusak = (it.jumlahRusak || 0) + l.jumlah;
+          if (it.kondisi === 'Baik') updateItem.kondisi = 'Rusak Ringan';
+        } else if (kondisi === 'Rusak Berat') {
+          updateItem.jumlahRusak = (it.jumlahRusak || 0) + l.jumlah;
+          updateItem.kondisi = 'Rusak Berat';
+        }
+        await db.collection('sibeng_items').doc(it.id).update(updateItem);
+      }
+      
+      // 4. Catat pergerakan masuk
+      await db.collection('sibeng_movements').add({
+        itemId: l.itemId,
+        jenis: 'masuk',
+        jumlah: l.jumlah,
+        tanggal: new Date().toISOString().slice(0,10),
+        oleh: l.peminjam,
+        keterangan: `Pengembalian disetujui: ${l.peminjam} (Kondisi: ${kondisi})`,
+        createdAt: new Date().toISOString()
+      });
+      
+      toast('✅ Pengembalian diterima! Stok dikembalikan.', 'success');
+    } catch (err) { toast('Gagal: ' + err.message, 'error'); }
+  }
+}
 async function kembalikanPinjam(id) {
   const l = DB.loans.find(x => x.id === id); if (!l) return;
   if (!confirm(`Konfirmasi pengembalian dari ${l.peminjam}?`)) return;
@@ -1388,19 +1449,24 @@ function renderPeminjaman() {
   let list = [...DB.loans]; 
   const today = new Date().toISOString().slice(0,10);
   
-  // Auto-update status terlambat
+  // Auto-update status terlambat (hanya untuk yang sudah disetujui pinjamnya & belum ajukan kembali)
   list.forEach(l => { 
-    if (l.status === 'Dipinjam' && l.tglKembaliRencana && l.tglKembaliRencana < today) { 
+    if (l.status === 'Dipinjam' && l.tglKembaliRencana && l.tglKembaliRencana < today && l.returnApprovalStatus !== 'pending') { 
       l.status = 'Terlambat'; 
     } 
   });
   
   // Filter
-  if (currentPinjamFilter) {
-    if (currentPinjamFilter === 'Dipinjam') list = list.filter(l => l.status === 'Dipinjam');
-    else if (currentPinjamFilter === 'Terlambat') list = list.filter(l => l.status === 'Terlambat');
-    else if (currentPinjamFilter === 'Dikembalikan') list = list.filter(l => l.status === 'Dikembalikan');
-    else if (currentPinjamFilter === 'Menunggu Persetujuan') list = list.filter(l => l.approvalStatus === 'pending');
+  if (currentPinjamFilter === 'Menunggu Persetujuan') {
+    list = list.filter(l => l.approvalStatus === 'pending');
+  } else if (currentPinjamFilter === 'Menunggu Kembali') {
+    list = list.filter(l => l.returnApprovalStatus === 'pending');
+  } else if (currentPinjamFilter === 'Dipinjam') {
+    list = list.filter(l => l.status === 'Dipinjam');
+  } else if (currentPinjamFilter === 'Terlambat') {
+    list = list.filter(l => l.status === 'Terlambat');
+  } else if (currentPinjamFilter === 'Dikembalikan') {
+    list = list.filter(l => l.status === 'Dikembalikan');
   }
   
   list.sort((a,b) => (b.tglPinjam || '').localeCompare(a.tglPinjam || ''));
@@ -1417,14 +1483,20 @@ function renderPeminjaman() {
   const rows = list.map(l => {
     const it = DB.items.find(x => x.id === l.itemId);
     
-    // Tentukan warna & teks status
+    // Tentukan warna & teks status (prioritas: pinjam pending > pinjam rejected > kembali pending > kembali rejected > lainnya)
     let stColor, stText;
     if (l.approvalStatus === 'pending') {
       stColor = 'bg-amber-100 text-amber-700';
-      stText = '⏳ Menunggu Persetujuan';
+      stText = '⏳ Menunggu Persetujuan Pinjam';
     } else if (l.approvalStatus === 'rejected') {
       stColor = 'bg-red-100 text-red-700';
-      stText = '❌ Ditolak';
+      stText = '❌ Pinjaman Ditolak';
+    } else if (l.returnApprovalStatus === 'pending') {
+      stColor = 'bg-sky-100 text-sky-700';
+      stText = '📥 Menunggu Persetujuan Kembali';
+    } else if (l.returnApprovalStatus === 'rejected') {
+      stColor = 'bg-orange-100 text-orange-700';
+      stText = '⚠️ Pengembalian Ditolak';
     } else if (l.status === 'Dikembalikan') {
       stColor = 'bg-green-100 text-green-700';
       stText = '✅ Dikembalikan';
@@ -1440,18 +1512,31 @@ function renderPeminjaman() {
     let actionButtons = '';
     
     if (l.approvalStatus === 'pending') {
-      // 🆕 TOMBOL SETUJUI & TOLAK untuk peminjaman pending
+      // Setujui/Tolak PINJAMAN
       actionButtons = `
-        <button onclick="approveLoan('${l.id}', true)" class="btn px-2 py-1 rounded-lg bg-green-50 hover:bg-green-100 text-green-700 text-xs font-semibold" title="Setujui">✅ Setujui</button>
-        <button onclick="approveLoan('${l.id}', false)" class="btn px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold" title="Tolak">❌ Tolak</button>
+        <button onclick="approveLoan('${l.id}', true)" class="btn px-2 py-1 rounded-lg bg-green-50 hover:bg-green-100 text-green-700 text-xs font-semibold" title="Setujui Pinjam">✅ Setujui</button>
+        <button onclick="approveLoan('${l.id}', false)" class="btn px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold" title="Tolak Pinjam">❌ Tolak</button>
+      `;
+    } else if (l.returnApprovalStatus === 'pending') {
+      // Setujui/Tolak PENGEMBALIAN
+      actionButtons = `
+        <button onclick="approveReturn('${l.id}', true)" class="btn px-2 py-1 rounded-lg bg-green-50 hover:bg-green-100 text-green-700 text-xs font-semibold" title="Setujui Kembali">📥✅ Terima</button>
+        <button onclick="approveReturn('${l.id}', false)" class="btn px-2 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 text-xs font-semibold" title="Tolak Kembali">📥❌ Tolak</button>
       `;
     } else if (l.status === 'Dipinjam' || l.status === 'Terlambat') {
-      // Tombol kembalikan untuk yang sudah disetujui & sedang dipinjam
+      // Tombol kembalikan manual (untuk input langsung dari SIBENG)
       actionButtons = `<button onclick="kembalikanPinjam('${l.id}')" class="btn px-2 py-1 rounded-lg bg-green-50 hover:bg-green-100 text-green-700 text-xs font-semibold" title="Kembalikan">✅ Kembali</button>`;
     }
     
-    // Tombol hapus (selalu ada)
+    // Tombol hapus selalu ada
     actionButtons += `<button onclick="deletePinjam('${l.id}')" class="btn w-8 h-8 rounded-lg bg-red-50 hover:bg-red-100 text-red-600">🗑️</button>`;
+    
+    // Info kondisi pengembalian jika ada
+    let kondisiInfo = '';
+    if (l.kondisiKembali) {
+      const kColor = l.kondisiKembali === 'Baik' ? 'text-green-700' : (l.kondisiKembali === 'Rusak Ringan' ? 'text-amber-700' : 'text-red-700');
+      kondisiInfo = `<div class="text-[10px] ${kColor} font-semibold mt-1">Kondisi: ${l.kondisiKembali}</div>`;
+    }
     
     return `<tr class="table-row border-b border-gray-100">
       <td class="p-3 text-sm">${tgl(l.tglPinjam)}</td>
@@ -1459,7 +1544,7 @@ function renderPeminjaman() {
       <td class="p-3"><div class="font-semibold">${l.peminjam}</div><div class="text-xs text-gray-500">${l.jenisPeminjam||'-'}</div></td>
       <td class="p-3 text-center font-bold">${l.jumlah} ${it?.satuan||''}</td>
       <td class="p-3 text-xs">${tgl(l.tglKembaliRencana)}</td>
-      <td class="p-3 text-xs">${l.tglKembaliAktual ? tgl(l.tglKembaliAktual) : '-'}</td>
+      <td class="p-3 text-xs">${l.tglKembaliAktual ? tgl(l.tglKembaliAktual) : '-'}${kondisiInfo}</td>
       <td class="p-3 text-center"><span class="text-xs px-2 py-1 rounded-full font-semibold ${stColor}">${stText}</span></td>
       <td class="p-3"><div class="flex gap-1 justify-center flex-wrap">${actionButtons}</div></td>
     </tr>`;
