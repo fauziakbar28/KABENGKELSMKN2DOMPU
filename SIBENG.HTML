@@ -1212,20 +1212,85 @@ function openPergerakanModal() {
   document.getElementById('modalPergerakan').classList.add('show');
 }
 async function savePergerakan() {
-  const itemId = document.getElementById('movItem').value; const jenis = document.getElementById('movJenis').value;
+  const itemId = document.getElementById('movItem').value;
+  const jenis = document.getElementById('movJenis').value;
   const jumlah = parseFloat(document.getElementById('movJumlah').value) || 0;
   if (jumlah <= 0) { toast('Jumlah harus lebih dari 0!', 'error'); return; }
-  const it = DB.items.find(x => x.id === itemId); if (!it) return;
+  const it = DB.items.find(x => x.id === itemId);
+  if (!it) return;
+  
   const updateData = {};
-  if (jenis === 'masuk') updateData.jumlah = it.jumlah + jumlah;
-  else if (jenis === 'keluar') { if (jumlah > it.jumlah) { toast('Stok tidak mencukupi!', 'error'); return; } updateData.jumlah = it.jumlah - jumlah; }
-  else if (jenis === 'rusak') { if (jumlah > it.jumlah - (it.jumlahRusak||0)) { toast('Stok baik tidak mencukupi!', 'error'); return; } updateData.jumlahRusak = (it.jumlahRusak||0) + jumlah; }
-  else if (jenis === 'perbaikan') { if (jumlah > (it.jumlahRusak||0)) { toast('Stok rusak tidak mencukupi!', 'error'); return; } updateData.jumlahRusak = (it.jumlahRusak||0) - jumlah; }
+  let keteranganTambahan = '';
+  
+  if (jenis === 'masuk') {
+    // 📥 Barang Masuk: Stok bertambah
+    updateData.jumlah = it.jumlah + jumlah;
+    keteranganTambahan = `Stok bertambah ${jumlah} ${it.satuan}`;
+  } 
+  else if (jenis === 'keluar') {
+    // 📤 Barang Keluar: Stok berkurang
+    if (jumlah > it.jumlah) { 
+      toast('Stok tidak mencukupi!', 'error'); 
+      return; 
+    }
+    updateData.jumlah = it.jumlah - jumlah;
+    keteranganTambahan = `Stok berkurang ${jumlah} ${it.satuan}`;
+  } 
+  else if (jenis === 'rusak') {
+    // ⚠️ Menjadi Rusak: Stok rusak bertambah, stok baik berkurang
+    if (jumlah > it.jumlah - (it.jumlahRusak||0)) { 
+      toast('Stok baik tidak mencukupi!', 'error'); 
+      return; 
+    }
+    updateData.jumlahRusak = (it.jumlahRusak||0) + jumlah;
+    keteranganTambahan = `${jumlah} ${it.satuan} menjadi rusak`;
+  } 
+  else if (jenis === 'perbaikan') {
+    // 🔧 Diperbaiki: Stok rusak berkurang, stok baik bertambah
+    if (jumlah > (it.jumlahRusak||0)) { 
+      toast('Stok rusak tidak mencukupi!', 'error'); 
+      return; 
+    }
+    updateData.jumlahRusak = (it.jumlahRusak||0) - jumlah;
+    keteranganTambahan = `${jumlah} ${it.satuan} berhasil diperbaiki`;
+  } 
+  else if (jenis === 'penyesuaian') {
+    // 📊 Penyesuaian Stok: Stok langsung diubah sesuai jumlah yang diinput
+    const selisih = jumlah - it.jumlah;
+    updateData.jumlah = jumlah; // Langsung set ke jumlah yang diinput
+    
+    if (selisih > 0) {
+      keteranganTambahan = `Stok disesuaikan: bertambah ${selisih} ${it.satuan} (dari ${it.jumlah} menjadi ${jumlah})`;
+    } else if (selisih < 0) {
+      keteranganTambahan = `Stok disesuaikan: berkurang ${Math.abs(selisih)} ${it.satuan} (dari ${it.jumlah} menjadi ${jumlah})`;
+    } else {
+      keteranganTambahan = `Stok disesuaikan: tidak ada perubahan (${jumlah} ${it.satuan})`;
+    }
+  }
+  
   try {
+    // 1. Update stok barang
     await saveToFirestore('sibeng_items', itemId, updateData);
-    await saveToFirestore('sibeng_movements', null, { itemId, jenis, jumlah, tanggal: document.getElementById('movTanggal').value, oleh: document.getElementById('movOleh').value.trim(), keterangan: document.getElementById('movKet').value.trim(), createdAt: new Date().toISOString() });
-    closeModal('modalPergerakan'); toast('Pergerakan tercatat!', 'success');
-  } catch (err) { toast('Gagal: ' + err.message, 'error'); }
+    
+    // 2. Catat pergerakan dengan keterangan lengkap
+    const keteranganLengkap = document.getElementById('movKet').value.trim() + 
+                              (keteranganTambahan ? ' | ' + keteranganTambahan : '');
+    
+    await saveToFirestore('sibeng_movements', null, { 
+      itemId, 
+      jenis, 
+      jumlah,
+      tanggal: document.getElementById('movTanggal').value,
+      oleh: document.getElementById('movOleh').value.trim(),
+      keterangan: keteranganLengkap,
+      createdAt: new Date().toISOString()
+    });
+    
+    closeModal('modalPergerakan');
+    toast('✅ Pergerakan tercatat & stok otomatis diperbarui!', 'success');
+  } catch (err) { 
+    toast('Gagal: ' + err.message, 'error'); 
+  }
 }
 async function deletePergerakan(id) {
   if (!confirm('Hapus log pergerakan ini? Stok TIDAK akan dikoreksi otomatis.')) return;
