@@ -7,11 +7,8 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-<!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
 <style>
   * { font-family: 'Inter', 'Segoe UI', sans-serif; }
   body { background: linear-gradient(135deg, #ecfeff 0%, #f0fdf4 50%, #fefce8 100%); min-height: 100vh; }
@@ -94,57 +91,20 @@
   .clickable-thumbnail { cursor: zoom-in; transition: transform 0.2s, box-shadow 0.2s; }
   .clickable-thumbnail:hover { transform: scale(1.1); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
 
-  /* Loading Overlay */
-  .loading-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(255,255,255,0.95);
-    z-index: 9998;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    gap: 16px;
-  }
-  .loading-spinner {
-    width: 50px;
-    height: 50px;
-    border: 4px solid #e5e7eb;
-    border-top-color: #0891b2;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .cloud-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    background: linear-gradient(135deg, #06b6d4, #0891b2);
-    color: white;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 10px;
-    font-weight: 700;
-  }
-  .sync-indicator {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    color: #10b981;
-    font-weight: 600;
-  }
-  .sync-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #10b981;
-    animation: pulse-dot 2s infinite;
-  }
-  @keyframes pulse-dot {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.5; transform: scale(0.8); }
-  }
+  /* 🆕 CLOUD & APPROVAL UI */
+  .cloud-badge { display:inline-flex; align-items:center; gap:4px; background:linear-gradient(135deg,#06b6d4,#0891b2); color:white; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:700; }
+  .sync-indicator { display:inline-flex; align-items:center; gap:6px; font-size:11px; color:#10b981; font-weight:600; }
+  .sync-dot { width:8px; height:8px; border-radius:50%; background:#10b981; animation:pulse-dot 2s infinite; }
+  @keyframes pulse-dot { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.5; transform:scale(0.8); } }
+  .loading-overlay { position:fixed; inset:0; background:rgba(255,255,255,0.97); z-index:9998; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:16px; }
+  .loading-spinner { width:50px; height:50px; border:4px solid #e5e7eb; border-top-color:#0891b2; border-radius:50%; animation:spin 1s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .status-pending { background: #fef3c7; color: #92400e; }
+  .status-approved { background: #dbeafe; color: #1e40af; }
+  .status-rejected { background: #fee2e2; color: #991b1b; }
+  .status-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 700; }
+  .proposal-card { transition: all 0.3s; }
+  .proposal-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
 
   @media print {
     .no-print { display:none !important; }
@@ -168,7 +128,7 @@
 <div id="loadingOverlay" class="loading-overlay">
   <div class="loading-spinner"></div>
   <div class="text-lg font-bold text-gray-700">Menghubungkan ke Cloud...</div>
-  <div class="text-sm text-gray-500">SIBENG v3.0 Cloud Edition</div>
+  <div class="text-sm text-gray-500">SIBENG v3.1 Cloud Edition</div>
 </div>
 
 <header class="no-print sticky top-0 z-40 shadow-xl">
@@ -190,12 +150,13 @@
     <nav class="bg-black/10 border-t border-white/10">
       <div class="container mx-auto px-2 flex gap-1 overflow-x-auto">
         <button onclick="showTab('dashboard')" data-tab="dashboard" class="tab-btn active px-4 py-3 text-sm font-semibold whitespace-nowrap">📊 Dashboard</button>
-        <button onclick="showTab('master')" data-tab="master" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">🏷️ Master Data</button>
+        <button onclick="showTab('master')" data-tab="master" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">🏷️ Master</button>
         <button onclick="showTab('inventaris')" data-tab="inventaris" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">📦 Inventaris</button>
         <button onclick="showTab('pergerakan')" data-tab="pergerakan" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">🔄 Pergerakan</button>
-        <button onclick="showTab('peminjaman')" data-tab="peminjaman" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">🤝 Peminjaman</button>
+        <button onclick="showTab('peminjaman')" data-tab="peminjaman" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">🤝 Pinjam</button>
+        <button onclick="showTab('usulan')" data-tab="usulan" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">✅ Usulan <span id="badgeUsulan" class="bg-red-500 text-white text-[10px] px-2 py-0.5 rounded-full ml-1 hidden">0</span></button>
         <button onclick="showTab('laporan')" data-tab="laporan" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">📋 Laporan</button>
-        <button onclick="showTab('pengaturan')" data-tab="pengaturan" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">⚙️ Pengaturan</button>
+        <button onclick="showTab('pengaturan')" data-tab="pengaturan" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">⚙️ Setting</button>
       </div>
     </nav>
   </div>
@@ -357,6 +318,15 @@
   <div id="peminjamanContainer"></div>
 </section>
 
+<!-- 🆕 USULAN BARANG DARI SIBENG-KLIEN -->
+<section id="tab-usulan" class="tab-content hidden fade-in">
+  <div class="mb-6">
+    <h2 class="text-3xl font-extrabold text-gray-800">✅ Persetujuan Usulan Barang</h2>
+    <p class="text-gray-500 text-sm mt-1">Usulan barang baru dari siswa/guru via SIBENG-KLIEN. Setujui untuk menambah stok inventaris.</p>
+  </div>
+  <div id="usulanContainer"></div>
+</section>
+
 <!-- LAPORAN -->
 <section id="tab-laporan" class="tab-content hidden fade-in">
   <div class="mb-6">
@@ -467,7 +437,7 @@
     <div class="bg-white rounded-2xl shadow-lg p-6 card-hover lg:col-span-2">
       <div class="flex items-center gap-3 mb-5 pb-4 border-b">
         <div class="w-12 h-12 rounded-xl gradient-amber flex items-center justify-center text-2xl text-white">💾</div>
-        <div><h3 class="font-bold text-gray-800 text-lg">Backup & Migrasi</h3><p class="text-xs text-gray-500">Amankan data & migrasi dari versi lama</p></div>
+        <div><h3 class="font-bold text-gray-800 text-lg">Backup & Migrasi</h3><p class="text-xs text-gray-500">Amankan data & pindahkan dari versi lama</p></div>
       </div>
       <div class="grid md:grid-cols-3 gap-3">
         <button onclick="exportJSON()" class="btn btn-success py-3 rounded-xl font-semibold flex items-center justify-center gap-2">📥 Download Backup</button>
@@ -475,7 +445,7 @@
         <button onclick="migrateFromLocalStorage()" class="btn btn-primary py-3 rounded-xl font-semibold flex items-center justify-center gap-2">🔄 Migrasi Data Lama</button>
       </div>
       <div class="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-100 text-xs text-blue-800">
-        <strong>ℹ️ Info Cloud:</strong> Data tersimpan di Firebase Firestore (cloud). Tombol "Migrasi Data Lama" akan memindahkan data dari localStorage browser ini ke cloud.
+        <strong>ℹ️ Info Cloud:</strong> Data tersimpan di Firebase Firestore (cloud). Tombol "Migrasi Data Lama" memindahkan data dari localStorage browser ini ke cloud.
       </div>
     </div>
   </div>
@@ -485,7 +455,7 @@
 
 <footer class="text-center text-xs text-gray-500 py-8 no-print">
   <div class="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow">
-    <span>© 2026</span> <span class="font-bold text-gray-700">SMKN 2 Dompu</span> <span>• SIBENG v3.0 Cloud</span>
+    <span>© 2026</span> <span class="font-bold text-gray-700">SMKN 2 Dompu</span> <span>• SIBENG v3.1 Cloud</span>
   </div>
 </footer>
 
@@ -540,7 +510,7 @@
       <div><label class="text-xs font-semibold text-gray-600">Tahun Perolehan</label><input type="number" id="itemTahun" class="input-field w-full rounded-lg px-3 py-2 text-sm" placeholder="2024"></div>
       <div><label class="text-xs font-semibold text-gray-600">Asal Perolehan</label>
         <select id="itemAsal" class="input-field w-full rounded-lg px-3 py-2 text-sm">
-          <option value="Beli">Beli</option><option value="Hibah">Hibah</option><option value="Bantuan">Bantuan</option><option value="Lainnya">Lainnya</option>
+          <option value="Beli">Beli</option><option value="Hibah">Hibah</option><option value="Bantuan">Bantuan</option><option value="Usulan Siswa">Usulan Siswa</option><option value="Lainnya">Lainnya</option>
         </select>
       </div>
       <div><label class="text-xs font-semibold text-gray-600">Jumlah *</label><input type="number" id="itemJumlah" class="input-field w-full rounded-lg px-3 py-2 text-sm" value="1"></div>
@@ -659,45 +629,28 @@ const firebaseConfig = {
   messagingSenderId: "29646384482",
   appId: "1:29646384482:web:8bac6da722134cfd64503b"
 };
-
-// ==================== CLOUDINARY CONFIG ====================
-const CLOUDINARY_CONFIG = {
-  cloudName: 'rbxpbias',
-  uploadPreset: 'sibeng-upload'
-};
-
-// ==================== INISIALISASI FIREBASE ====================
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
+
+// ==================== CLOUDINARY CONFIG ====================
+const CLOUDINARY_CONFIG = { cloudName: 'rbxpbias', uploadPreset: 'sibeng-upload' };
 
 // ==================== DATA LAYER ====================
 let DB = {
   settings: {
-    sekolah: 'SMK NEGERI 2 DOMPU',
-    provinsi: 'PEMERINTAH PROVINSI NUSA TENGGARA BARAT',
-    dinas: 'DINAS PENDIDIKAN DAN KEBUDAYAAN',
-    alamat: 'Jalan Lintas Wisata Lakey-Kareke Kec. Dompu 84219',
-    email: 'smkn2dompu@gmail.com',
-    website: 'www.smkn2dompu.sch.id',
-    bengkel: 'Unit Produksi Bengkel',
-    tahun: '2026/2027',
-    kepala: '',
-    nip: '',
-    logoKiri: '',
-    logoKanan: ''
+    sekolah: 'SMK NEGERI 2 DOMPU', provinsi: 'PEMERINTAH PROVINSI NUSA TENGGARA BARAT',
+    dinas: 'DINAS PENDIDIKAN DAN KEBUDAYAAN', alamat: 'Jalan Lintas Wisata Lakey-Kareke Kec. Dompu 84219',
+    email: 'smkn2dompu@gmail.com', website: 'www.smkn2dompu.sch.id',
+    bengkel: 'Unit Produksi Bengkel', tahun: '2026/2027',
+    kepala: '', nip: '', logoKiri: '', logoKanan: ''
   },
-  kategori: [],
-  lokasi: [],
-  items: [],
-  movements: [],
-  loans: []
+  kategori: [], lokasi: [], items: [], movements: [], loans: [], proposals: []
 };
 
 let currentPinjamFilter = '';
-let currentItemImage = ''; // URL dari Cloudinary (bukan base64)
-let isCloudReady = false;
+let currentItemImage = ''; 
 
-// ==================== TOAST ====================
+// ==================== TOAST & HELPERS ====================
 function toast(msg, type = 'success') {
   const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
   const t = document.createElement('div');
@@ -706,16 +659,10 @@ function toast(msg, type = 'success') {
   document.body.appendChild(t);
   setTimeout(() => { t.classList.add('hide'); setTimeout(() => t.remove(), 300); }, 3000);
 }
-
-// ==================== HELPERS ====================
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function rp(n) { return 'Rp ' + (Number(n)||0).toLocaleString('id-ID'); }
 function tgl(s) { if (!s) return '-'; const d = new Date(s); return d.toLocaleDateString('id-ID', {day:'numeric',month:'short',year:'numeric'}); }
-
-function updateSyncStatus(status) {
-  const el = document.getElementById('syncStatus');
-  if (el) el.textContent = status;
-}
+function updateSyncStatus(status) { const el = document.getElementById('syncStatus'); if (el) el.textContent = status; }
 
 // ==================== CLOUDINARY UPLOAD ====================
 async function compressImage(file, maxWidth = 800, quality = 0.7) {
@@ -727,16 +674,10 @@ async function compressImage(file, maxWidth = 800, quality = 0.7) {
       img.src = event.target.result;
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        let width = img.width;
-        let height = img.height;
-        if (width > maxWidth) {
-          height = Math.round((height * maxWidth) / width);
-          width = maxWidth;
-        }
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
+        let width = img.width, height = img.height;
+        if (width > maxWidth) { height = Math.round((height * maxWidth) / width); width = maxWidth; }
+        canvas.width = width; canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
         resolve(canvas.toDataURL('image/jpeg', quality));
       };
       img.onerror = reject;
@@ -744,59 +685,29 @@ async function compressImage(file, maxWidth = 800, quality = 0.7) {
     reader.onerror = reject;
   });
 }
-
 async function uploadToCloudinary(file) {
-  try {
-    // Kompres dulu
-    const compressedBase64 = await compressImage(file, 800, 0.7);
-    
-    // Convert base64 ke blob untuk upload
-    const response = await fetch(compressedBase64);
-    const blob = await response.blob();
-    
-    const formData = new FormData();
-    formData.append('file', blob, 'image.jpg');
-    formData.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset);
-    formData.append('folder', 'sibeng-smkn2dompu');
-    
-    const uploadUrl = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/image/upload`;
-    const uploadResponse = await fetch(uploadUrl, {
-      method: 'POST',
-      body: formData
-    });
-    
-    if (!uploadResponse.ok) {
-      throw new Error('Upload gagal: ' + uploadResponse.statusText);
-    }
-    
-    const data = await uploadResponse.json();
-    return data.secure_url; // URL gambar yang bisa diakses publik
-  } catch (error) {
-    console.error('Cloudinary upload error:', error);
-    throw error;
-  }
+  const compressedBase64 = await compressImage(file, 800, 0.7);
+  const response = await fetch(compressedBase64);
+  const blob = await response.blob();
+  const formData = new FormData();
+  formData.append('file', blob, 'image.jpg');
+  formData.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset);
+  formData.append('folder', 'sibeng-smkn2dompu');
+  const uploadUrl = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/image/upload`;
+  const uploadResponse = await fetch(uploadUrl, { method: 'POST', body: formData });
+  if (!uploadResponse.ok) throw new Error('Upload gagal: ' + uploadResponse.statusText);
+  const data = await uploadResponse.json();
+  return data.secure_url;
 }
-
 async function uploadItemImage(event) {
   const file = event.target.files[0];
   if (!file) return;
-  
-  if (!file.type.startsWith('image/')) { 
-    toast('File harus berupa gambar (JPG/PNG)!', 'error'); 
-    return; 
-  }
-  
-  if (file.size > 15 * 1024 * 1024) { 
-    toast('Ukuran file terlalu besar! Maksimal 15MB.', 'error'); 
-    return; 
-  }
-
+  if (!file.type.startsWith('image/')) { toast('File harus berupa gambar!', 'error'); return; }
+  if (file.size > 15 * 1024 * 1024) { toast('Ukuran file terlalu besar! Maksimal 15MB.', 'error'); return; }
   toast('Sedang mengupload ke cloud...', 'info');
-  
   try {
     const imageUrl = await uploadToCloudinary(file);
     currentItemImage = imageUrl;
-    
     const previewDiv = document.getElementById('itemImagePreview');
     if (previewDiv) {
       previewDiv.innerHTML = `
@@ -810,12 +721,8 @@ async function uploadItemImage(event) {
       `;
       toast('Gambar berhasil diupload!', 'success');
     }
-  } catch (err) {
-    console.error(err);
-    toast('Gagal upload gambar: ' + err.message, 'error');
-  }
+  } catch (err) { toast('Gagal upload gambar: ' + err.message, 'error'); }
 }
-
 function removeItemImage() {
   currentItemImage = '';
   const previewDiv = document.getElementById('itemImagePreview');
@@ -824,124 +731,82 @@ function removeItemImage() {
       <div class="image-upload-area">
         <div class="text-3xl mb-2">📸</div>
         <div class="text-sm text-gray-600 mb-2">Belum ada gambar</div>
-        <label class="btn btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer inline-block">
-          📤 Upload Gambar
-          <input type="file" accept="image/*" onchange="uploadItemImage(event)" class="hidden">
-        </label>
+        <label class="btn btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer inline-block">📤 Upload Gambar<input type="file" accept="image/*" onchange="uploadItemImage(event)" class="hidden"></label>
         <div class="text-xs text-gray-500 mt-2">Otomatis dikompres & diupload ke cloud</div>
       </div>
     `;
   }
   toast('Gambar dihapus', 'info');
 }
+function openLightbox(src) { if (!src) return; const lb = document.getElementById('imageLightbox'); lb.querySelector('img').src = src; lb.classList.add('show'); }
+function closeLightbox() { document.getElementById('imageLightbox').classList.remove('show'); }
 
-function openLightbox(src) {
-  if (!src) return;
-  const lb = document.getElementById('imageLightbox');
-  lb.querySelector('img').src = src;
-  lb.classList.add('show');
+// ==================== FIRESTORE CRUD ====================
+async function saveToFirestore(collection, id, data) {
+  try {
+    if (id) { await db.collection(collection).doc(id).set(data, { merge: true }); return id; }
+    else { const docRef = await db.collection(collection).add(data); return docRef.id; }
+  } catch (error) { console.error('Firestore save error:', error); throw error; }
+}
+async function deleteFromFirestore(collection, id) {
+  try { await db.collection(collection).doc(id).delete(); } catch (error) { console.error('Firestore delete error:', error); throw error; }
 }
 
-function closeLightbox() {
-  document.getElementById('imageLightbox').classList.remove('show');
-}
-
-// ==================== FIRESTORE LISTENERS (REAL-TIME SYNC) ====================
+// ==================== REAL-TIME LISTENERS ====================
 function setupRealtimeListeners() {
-  // Settings
-  db.collection('settings').doc('main').onSnapshot(doc => {
+  db.collection('sibeng_settings').doc('main').onSnapshot(doc => {
     if (doc.exists) {
       DB.settings = { ...DB.settings, ...doc.data() };
-      updateHeader();
-      updateLogoPreview('kiri');
-      updateLogoPreview('kanan');
-      if (document.getElementById('tab-pengaturan').classList.contains('fade-in') && 
-          !document.getElementById('tab-pengaturan').classList.contains('hidden')) {
-        loadSettingsForm();
-      }
+      updateHeader(); updateLogoPreview('kiri'); updateLogoPreview('kanan');
+      if (!document.getElementById('tab-pengaturan').classList.contains('hidden')) loadSettingsForm();
     }
     updateSyncStatus('Sinkron');
-  }, err => {
-    console.error('Settings listener error:', err);
-    updateSyncStatus('Offline');
-  });
+  }, err => { console.error(err); updateSyncStatus('Offline'); });
 
-  // Kategori
-  db.collection('kategori').onSnapshot(snapshot => {
+  db.collection('sibeng_kategori').onSnapshot(snapshot => {
     DB.kategori = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    if (document.getElementById('tab-master').classList.contains('fade-in') && 
-        !document.getElementById('tab-master').classList.contains('hidden')) {
-      renderKategori();
-    }
+    if (!document.getElementById('tab-master').classList.contains('hidden')) renderKategori();
   });
 
-  // Lokasi
-  db.collection('lokasi').onSnapshot(snapshot => {
+  db.collection('sibeng_lokasi').onSnapshot(snapshot => {
     DB.lokasi = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    if (document.getElementById('tab-master').classList.contains('fade-in') && 
-        !document.getElementById('tab-master').classList.contains('hidden')) {
-      renderLokasi();
-    }
+    if (!document.getElementById('tab-master').classList.contains('hidden')) renderLokasi();
   });
 
-  // Items
-  db.collection('items').onSnapshot(snapshot => {
+  db.collection('sibeng_items').onSnapshot(snapshot => {
     DB.items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     renderAllViews();
   });
 
-  // Movements
-  db.collection('movements').onSnapshot(snapshot => {
+  db.collection('sibeng_movements').onSnapshot(snapshot => {
     DB.movements = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    if (document.getElementById('tab-pergerakan').classList.contains('fade-in') && 
-        !document.getElementById('tab-pergerakan').classList.contains('hidden')) {
-      renderPergerakan();
-    }
+    if (!document.getElementById('tab-pergerakan').classList.contains('hidden')) renderPergerakan();
   });
 
-  // Loans
-  db.collection('loans').onSnapshot(snapshot => {
+  db.collection('sibeng_loans').onSnapshot(snapshot => {
     DB.loans = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    if (document.getElementById('tab-peminjaman').classList.contains('fade-in') && 
-        !document.getElementById('tab-peminjaman').classList.contains('hidden')) {
-      renderPeminjaman();
-    }
+    if (!document.getElementById('tab-peminjaman').classList.contains('hidden')) renderPeminjaman();
+  });
+
+  // 🆕 LISTENER UNTUK USULAN DARI SIBENG-KLIEN
+  db.collection('sibeng_item_proposals').onSnapshot(snapshot => {
+    DB.proposals = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    if (!document.getElementById('tab-usulan').classList.contains('hidden')) renderUsulan();
+    updateBadgeUsulan();
   });
 }
 
 function renderAllViews() {
-  if (document.getElementById('tab-dashboard').classList.contains('fade-in') && 
-      !document.getElementById('tab-dashboard').classList.contains('hidden')) {
-    renderDashboard();
-  }
-  if (document.getElementById('tab-inventaris').classList.contains('fade-in') && 
-      !document.getElementById('tab-inventaris').classList.contains('hidden')) {
-    renderInventaris();
-  }
+  if (!document.getElementById('tab-dashboard').classList.contains('hidden')) renderDashboard();
+  if (!document.getElementById('tab-inventaris').classList.contains('hidden')) renderInventaris();
 }
 
-// ==================== FIRESTORE CRUD OPERATIONS ====================
-async function saveToFirestore(collection, id, data) {
-  try {
-    if (id) {
-      await db.collection(collection).doc(id).set(data, { merge: true });
-    } else {
-      const docRef = await db.collection(collection).add(data);
-      return docRef.id;
-    }
-    return id;
-  } catch (error) {
-    console.error('Firestore save error:', error);
-    throw error;
-  }
-}
-
-async function deleteFromFirestore(collection, id) {
-  try {
-    await db.collection(collection).doc(id).delete();
-  } catch (error) {
-    console.error('Firestore delete error:', error);
-    throw error;
+function updateBadgeUsulan() {
+  const pending = DB.proposals.filter(p => p.approvalStatus === 'pending').length;
+  const badge = document.getElementById('badgeUsulan');
+  if (badge) {
+    if (pending > 0) { badge.textContent = pending; badge.classList.remove('hidden'); } 
+    else { badge.classList.add('hidden'); }
   }
 }
 
@@ -949,8 +814,7 @@ async function deleteFromFirestore(collection, id) {
 function showTab(name) {
   document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
   const tab = document.getElementById('tab-' + name);
-  tab.classList.remove('hidden');
-  tab.classList.remove('fade-in'); void tab.offsetWidth; tab.classList.add('fade-in');
+  tab.classList.remove('hidden'); tab.classList.remove('fade-in'); void tab.offsetWidth; tab.classList.add('fade-in');
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.querySelector(`[data-tab="${name}"]`).classList.add('active');
   if (name === 'dashboard') renderDashboard();
@@ -958,6 +822,7 @@ function showTab(name) {
   if (name === 'inventaris') renderInventaris();
   if (name === 'pergerakan') renderPergerakan();
   if (name === 'peminjaman') renderPeminjaman();
+  if (name === 'usulan') renderUsulan();
   if (name === 'pengaturan') loadSettingsForm();
 }
 
@@ -967,36 +832,28 @@ async function uploadLogo(posisi, event) {
   if (!file) return;
   if (!file.type.startsWith('image/')) { toast('File harus berupa gambar!', 'error'); return; }
   if (file.size > 2 * 1024 * 1024) { toast('Ukuran file maksimal 2MB!', 'error'); return; }
-  
   toast('Sedang upload logo ke cloud...', 'info');
   try {
     const imageUrl = await uploadToCloudinary(file);
     DB.settings[posisi === 'kiri' ? 'logoKiri' : 'logoKanan'] = imageUrl;
-    await saveToFirestore('settings', 'main', DB.settings);
+    await saveToFirestore('sibeng_settings', 'main', DB.settings);
     updateLogoPreview(posisi);
     toast(`Logo ${posisi} berhasil diupload!`, 'success');
-  } catch (err) {
-    toast('Gagal upload logo: ' + err.message, 'error');
-  }
+  } catch (err) { toast('Gagal upload logo: ' + err.message, 'error'); }
 }
-
 async function removeLogo(posisi) {
   if (!confirm(`Hapus logo ${posisi}?`)) return;
   DB.settings[posisi === 'kiri' ? 'logoKiri' : 'logoKanan'] = '';
-  await saveToFirestore('settings', 'main', DB.settings);
+  await saveToFirestore('sibeng_settings', 'main', DB.settings);
   updateLogoPreview(posisi);
   toast(`Logo ${posisi} dihapus`, 'info');
 }
-
 function updateLogoPreview(posisi) {
   const key = posisi === 'kiri' ? 'logoKiri' : 'logoKanan';
   const el = document.getElementById(posisi === 'kiri' ? 'previewLogoKiri' : 'previewLogoKanan');
   const data = DB.settings[key];
-  if (data) {
-    el.innerHTML = `<img src="${data}" class="kop-logo" alt="Logo ${posisi}">`;
-  } else {
-    el.innerHTML = `<span class="text-xs text-gray-400 text-center px-1">Belum ada logo</span>`;
-  }
+  if (data) { el.innerHTML = `<img src="${data}" class="kop-logo" alt="Logo ${posisi}">`; } 
+  else { el.innerHTML = `<span class="text-xs text-gray-400 text-center px-1">Belum ada logo</span>`; }
 }
 
 // ==================== KOP SURAT ====================
@@ -1007,11 +864,7 @@ function generateKopSurat() {
   return `
     <div class="kop-surat">
       <table class="kop-surat-table">
-        <colgroup>
-          <col style="width: 85px;">
-          <col style="width: auto;">
-          <col style="width: 85px;">
-        </colgroup>
+        <colgroup><col style="width: 85px;"><col style="width: auto;"><col style="width: 85px;"></colgroup>
         <tr>
           <td style="text-align: center;">${logoKiri}</td>
           <td class="kop-text">
@@ -1030,61 +883,40 @@ function generateKopSurat() {
 
 // ==================== KATEGORI ====================
 function openKategoriModal(id = null) {
-  document.getElementById('kategoriId').value = '';
-  document.getElementById('kategoriNama').value = '';
-  document.getElementById('kategoriIkon').value = '';
-  document.getElementById('kategoriDesk').value = '';
+  document.getElementById('kategoriId').value = ''; document.getElementById('kategoriNama').value = '';
+  document.getElementById('kategoriIkon').value = ''; document.getElementById('kategoriDesk').value = '';
   document.getElementById('judulKategori').textContent = 'Tambah Kategori';
   if (id) {
     const k = DB.kategori.find(x => x.id === id);
     if (k) {
-      document.getElementById('kategoriId').value = k.id;
-      document.getElementById('kategoriNama').value = k.nama;
-      document.getElementById('kategoriIkon').value = k.ikon || '';
-      document.getElementById('kategoriDesk').value = k.deskripsi || '';
+      document.getElementById('kategoriId').value = k.id; document.getElementById('kategoriNama').value = k.nama;
+      document.getElementById('kategoriIkon').value = k.ikon || ''; document.getElementById('kategoriDesk').value = k.deskripsi || '';
       document.getElementById('judulKategori').textContent = 'Edit Kategori';
     }
   }
   document.getElementById('modalKategori').classList.add('show');
 }
-
 async function saveKategori() {
   const id = document.getElementById('kategoriId').value;
   const nama = document.getElementById('kategoriNama').value.trim();
   if (!nama) { toast('Nama kategori wajib diisi!', 'error'); return; }
-  const data = { 
-    nama, 
-    ikon: document.getElementById('kategoriIkon').value.trim(), 
-    deskripsi: document.getElementById('kategoriDesk').value.trim() 
-  };
+  const data = { nama, ikon: document.getElementById('kategoriIkon').value.trim(), deskripsi: document.getElementById('kategoriDesk').value.trim() };
   try {
-    await saveToFirestore('kategori', id, data);
+    await saveToFirestore('sibeng_kategori', id, data);
     toast(id ? 'Kategori diperbarui!' : 'Kategori ditambahkan!', 'success');
     closeModal('modalKategori');
-  } catch (err) {
-    toast('Gagal menyimpan: ' + err.message, 'error');
-  }
+  } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
 }
-
 async function deleteKategori(id) {
   const k = DB.kategori.find(x => x.id === id);
   const count = DB.items.filter(i => i.kategoriId === id).length;
   if (count > 0) { toast(`Tidak bisa dihapus! ${count} barang menggunakan kategori ini`, 'error'); return; }
   if (!confirm(`Hapus kategori "${k.nama}"?`)) return;
-  try {
-    await deleteFromFirestore('kategori', id);
-    toast('Kategori dihapus', 'info');
-  } catch (err) {
-    toast('Gagal menghapus: ' + err.message, 'error');
-  }
+  try { await deleteFromFirestore('sibeng_kategori', id); toast('Kategori dihapus', 'info'); } catch (err) { toast('Gagal: ' + err.message, 'error'); }
 }
-
 function renderKategori() {
   const el = document.getElementById('listKategori');
-  if (DB.kategori.length === 0) {
-    el.innerHTML = '<div class="text-center py-8 text-gray-500 text-sm italic">Belum ada kategori</div>';
-    return;
-  }
+  if (DB.kategori.length === 0) { el.innerHTML = '<div class="text-center py-8 text-gray-500 text-sm italic">Belum ada kategori</div>'; return; }
   const gradients = ['gradient-teal', 'gradient-green', 'gradient-amber', 'gradient-rose', 'gradient-indigo', 'gradient-slate'];
   el.innerHTML = DB.kategori.map((k, i) => {
     const count = DB.items.filter(it => it.kategoriId === k.id).length;
@@ -1102,55 +934,38 @@ function renderKategori() {
 
 // ==================== LOKASI ====================
 function openLokasiModal(id = null) {
-  document.getElementById('lokasiId').value = '';
-  document.getElementById('lokasiNama').value = '';
-  document.getElementById('lokasiKet').value = '';
+  document.getElementById('lokasiId').value = ''; document.getElementById('lokasiNama').value = ''; document.getElementById('lokasiKet').value = '';
   document.getElementById('judulLokasi').textContent = 'Tambah Lokasi';
   if (id) {
     const l = DB.lokasi.find(x => x.id === id);
     if (l) {
-      document.getElementById('lokasiId').value = l.id;
-      document.getElementById('lokasiNama').value = l.nama;
-      document.getElementById('lokasiKet').value = l.keterangan || '';
-      document.getElementById('judulLokasi').textContent = 'Edit Lokasi';
+      document.getElementById('lokasiId').value = l.id; document.getElementById('lokasiNama').value = l.nama;
+      document.getElementById('lokasiKet').value = l.keterangan || ''; document.getElementById('judulLokasi').textContent = 'Edit Lokasi';
     }
   }
   document.getElementById('modalLokasi').classList.add('show');
 }
-
 async function saveLokasi() {
   const id = document.getElementById('lokasiId').value;
   const nama = document.getElementById('lokasiNama').value.trim();
   if (!nama) { toast('Nama lokasi wajib diisi!', 'error'); return; }
   const data = { nama, keterangan: document.getElementById('lokasiKet').value.trim() };
   try {
-    await saveToFirestore('lokasi', id, data);
+    await saveToFirestore('sibeng_lokasi', id, data);
     toast(id ? 'Lokasi diperbarui!' : 'Lokasi ditambahkan!', 'success');
     closeModal('modalLokasi');
-  } catch (err) {
-    toast('Gagal menyimpan: ' + err.message, 'error');
-  }
+  } catch (err) { toast('Gagal: ' + err.message, 'error'); }
 }
-
 async function deleteLokasi(id) {
   const l = DB.lokasi.find(x => x.id === id);
   const count = DB.items.filter(i => i.lokasiId === id).length;
   if (count > 0) { toast(`Tidak bisa dihapus! ${count} barang di lokasi ini`, 'error'); return; }
   if (!confirm(`Hapus lokasi "${l.nama}"?`)) return;
-  try {
-    await deleteFromFirestore('lokasi', id);
-    toast('Lokasi dihapus', 'info');
-  } catch (err) {
-    toast('Gagal menghapus: ' + err.message, 'error');
-  }
+  try { await deleteFromFirestore('sibeng_lokasi', id); toast('Lokasi dihapus', 'info'); } catch (err) { toast('Gagal: ' + err.message, 'error'); }
 }
-
 function renderLokasi() {
   const el = document.getElementById('listLokasi');
-  if (DB.lokasi.length === 0) {
-    el.innerHTML = '<div class="text-center py-8 text-gray-500 text-sm italic">Belum ada lokasi</div>';
-    return;
-  }
+  if (DB.lokasi.length === 0) { el.innerHTML = '<div class="text-center py-8 text-gray-500 text-sm italic">Belum ada lokasi</div>'; return; }
   el.innerHTML = DB.lokasi.map(l => {
     const count = DB.items.filter(it => it.lokasiId === l.id).length;
     return `<div class="flex items-center gap-3 p-3 border-2 border-gray-100 rounded-xl hover:border-green-300 hover:bg-green-50/30 transition">
@@ -1166,54 +981,34 @@ function renderLokasi() {
 
 // ==================== ITEM INVENTARIS ====================
 function openItemModal(id = null) {
-  if (DB.kategori.length === 0 || DB.lokasi.length === 0) {
-    toast('Tambahkan kategori & lokasi terlebih dahulu di Master Data!', 'warning');
-    return;
-  }
+  if (DB.kategori.length === 0 || DB.lokasi.length === 0) { toast('Tambahkan kategori & lokasi terlebih dahulu di Master Data!', 'warning'); return; }
   document.getElementById('itemKategori').innerHTML = DB.kategori.map(k => `<option value="${k.id}">${k.ikon||''} ${k.nama}</option>`).join('');
   document.getElementById('itemLokasi').innerHTML = DB.lokasi.map(l => `<option value="${l.id}">📍 ${l.nama}</option>`).join('');
   ['itemId','itemKode','itemNama','itemMerek','itemTipe','itemKet'].forEach(f => document.getElementById(f).value = '');
-  document.getElementById('itemJumlah').value = 1;
-  document.getElementById('itemRusak').value = 0;
-  document.getElementById('itemMinStok').value = 0;
-  document.getElementById('itemHarga').value = 0;
+  document.getElementById('itemJumlah').value = 1; document.getElementById('itemRusak').value = 0;
+  document.getElementById('itemMinStok').value = 0; document.getElementById('itemHarga').value = 0;
   document.getElementById('itemTahun').value = new Date().getFullYear();
-  document.getElementById('itemAsal').value = 'Beli';
-  document.getElementById('itemKondisi').value = 'Baik';
-  document.getElementById('itemStatus').value = 'Aktif';
-  document.getElementById('itemSatuan').value = '';
+  document.getElementById('itemAsal').value = 'Beli'; document.getElementById('itemKondisi').value = 'Baik';
+  document.getElementById('itemStatus').value = 'Aktif'; document.getElementById('itemSatuan').value = '';
   currentItemImage = '';
   document.getElementById('itemImagePreview').innerHTML = `
     <div class="image-upload-area">
-      <div class="text-3xl mb-2">📸</div>
-      <div class="text-sm text-gray-600 mb-2">Belum ada gambar</div>
-      <label class="btn btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer inline-block">
-        📤 Upload Gambar
-        <input type="file" accept="image/*" onchange="uploadItemImage(event)" class="hidden">
-      </label>
+      <div class="text-3xl mb-2">📸</div><div class="text-sm text-gray-600 mb-2">Belum ada gambar</div>
+      <label class="btn btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer inline-block">📤 Upload Gambar<input type="file" accept="image/*" onchange="uploadItemImage(event)" class="hidden"></label>
       <div class="text-xs text-gray-500 mt-2">Otomatis dikompres & diupload ke cloud</div>
-    </div>
-  `;
+    </div>`;
   document.getElementById('judulItem').textContent = 'Tambah Barang';
   if (id) {
     const it = DB.items.find(x => x.id === id);
     if (it) {
-      document.getElementById('itemId').value = it.id;
-      document.getElementById('itemKode').value = it.kode;
-      document.getElementById('itemNama').value = it.nama;
-      document.getElementById('itemKategori').value = it.kategoriId;
-      document.getElementById('itemLokasi').value = it.lokasiId;
-      document.getElementById('itemMerek').value = it.merek || '';
-      document.getElementById('itemTipe').value = it.tipe || '';
-      document.getElementById('itemTahun').value = it.tahun || '';
-      document.getElementById('itemAsal').value = it.asal || 'Beli';
-      document.getElementById('itemJumlah').value = it.jumlah;
-      document.getElementById('itemSatuan').value = it.satuan;
-      document.getElementById('itemRusak').value = it.jumlahRusak || 0;
-      document.getElementById('itemMinStok').value = it.stokMinimum || 0;
-      document.getElementById('itemHarga').value = it.hargaPerolehan || 0;
-      document.getElementById('itemKondisi').value = it.kondisi || 'Baik';
-      document.getElementById('itemStatus').value = it.status || 'Aktif';
+      document.getElementById('itemId').value = it.id; document.getElementById('itemKode').value = it.kode;
+      document.getElementById('itemNama').value = it.nama; document.getElementById('itemKategori').value = it.kategoriId;
+      document.getElementById('itemLokasi').value = it.lokasiId; document.getElementById('itemMerek').value = it.merek || '';
+      document.getElementById('itemTipe').value = it.tipe || ''; document.getElementById('itemTahun').value = it.tahun || '';
+      document.getElementById('itemAsal').value = it.asal || 'Beli'; document.getElementById('itemJumlah').value = it.jumlah;
+      document.getElementById('itemSatuan').value = it.satuan; document.getElementById('itemRusak').value = it.jumlahRusak || 0;
+      document.getElementById('itemMinStok').value = it.stokMinimum || 0; document.getElementById('itemHarga').value = it.hargaPerolehan || 0;
+      document.getElementById('itemKondisi').value = it.kondisi || 'Baik'; document.getElementById('itemStatus').value = it.status || 'Aktif';
       document.getElementById('itemKet').value = it.keterangan || '';
       if (it.gambar) {
         currentItemImage = it.gambar;
@@ -1223,85 +1018,54 @@ function openItemModal(id = null) {
             <button onclick="removeItemImage()" class="absolute top-2 right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1.5 shadow-lg transition" title="Hapus Gambar">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
-          </div>
-          <p class="text-xs text-green-600 font-semibold mt-2">✅ Gambar tersimpan di cloud</p>
-        `;
+          </div><p class="text-xs text-green-600 font-semibold mt-2">✅ Gambar tersimpan di cloud</p>`;
       }
       document.getElementById('judulItem').textContent = 'Edit Barang';
     }
   }
   document.getElementById('modalItem').classList.add('show');
 }
-
 async function saveItem() {
   const id = document.getElementById('itemId').value;
   const data = {
-    kode: document.getElementById('itemKode').value.trim(),
-    nama: document.getElementById('itemNama').value.trim(),
-    kategoriId: document.getElementById('itemKategori').value,
-    lokasiId: document.getElementById('itemLokasi').value,
-    merek: document.getElementById('itemMerek').value.trim(),
-    tipe: document.getElementById('itemTipe').value.trim(),
-    tahun: parseInt(document.getElementById('itemTahun').value) || null,
-    asal: document.getElementById('itemAsal').value,
-    jumlah: parseFloat(document.getElementById('itemJumlah').value) || 0,
-    satuan: document.getElementById('itemSatuan').value.trim(),
-    jumlahRusak: parseFloat(document.getElementById('itemRusak').value) || 0,
-    stokMinimum: parseFloat(document.getElementById('itemMinStok').value) || 0,
-    hargaPerolehan: parseFloat(document.getElementById('itemHarga').value) || 0,
-    kondisi: document.getElementById('itemKondisi').value,
-    status: document.getElementById('itemStatus').value,
-    keterangan: document.getElementById('itemKet').value.trim(),
-    gambar: currentItemImage,
-    updatedAt: new Date().toISOString()
+    kode: document.getElementById('itemKode').value.trim(), nama: document.getElementById('itemNama').value.trim(),
+    kategoriId: document.getElementById('itemKategori').value, lokasiId: document.getElementById('itemLokasi').value,
+    merek: document.getElementById('itemMerek').value.trim(), tipe: document.getElementById('itemTipe').value.trim(),
+    tahun: parseInt(document.getElementById('itemTahun').value) || null, asal: document.getElementById('itemAsal').value,
+    jumlah: parseFloat(document.getElementById('itemJumlah').value) || 0, satuan: document.getElementById('itemSatuan').value.trim(),
+    jumlahRusak: parseFloat(document.getElementById('itemRusak').value) || 0, stokMinimum: parseFloat(document.getElementById('itemMinStok').value) || 0,
+    hargaPerolehan: parseFloat(document.getElementById('itemHarga').value) || 0, kondisi: document.getElementById('itemKondisi').value,
+    status: document.getElementById('itemStatus').value, keterangan: document.getElementById('itemKet').value.trim(),
+    gambar: currentItemImage, updatedAt: new Date().toISOString()
   };
   if (!data.kode || !data.nama) { toast('Kode & nama barang wajib diisi!', 'error'); return; }
   if (!data.satuan) { toast('Satuan wajib diisi!', 'error'); return; }
   const dup = DB.items.find(x => x.kode === data.kode && x.id !== id);
   if (dup) { toast('Kode barang sudah digunakan!', 'error'); return; }
-  
   try {
-    if (id) {
-      await saveToFirestore('items', id, data);
-      toast('Barang diperbarui!', 'success');
-    } else {
+    if (id) { await saveToFirestore('sibeng_items', id, data); toast('Barang diperbarui!', 'success'); }
+    else {
       data.createdAt = new Date().toISOString();
-      const newId = await saveToFirestore('items', null, data);
-      // Tambah movement awal
-      await saveToFirestore('movements', null, {
-        itemId: newId, jenis: 'masuk', jumlah: data.jumlah,
-        tanggal: new Date().toISOString().slice(0,10),
-        keterangan: 'Stok awal (input pertama kali)', oleh: 'Sistem', createdAt: new Date().toISOString()
-      });
+      const newId = await saveToFirestore('sibeng_items', null, data);
+      await saveToFirestore('sibeng_movements', null, { itemId: newId, jenis: 'masuk', jumlah: data.jumlah, tanggal: new Date().toISOString().slice(0,10), keterangan: 'Stok awal (input pertama kali)', oleh: 'Sistem', createdAt: new Date().toISOString() });
       toast('Barang ditambahkan!', 'success');
     }
     closeModal('modalItem');
-  } catch (err) {
-    toast('Gagal menyimpan: ' + err.message, 'error');
-  }
+  } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
 }
-
 async function deleteItem(id) {
   const it = DB.items.find(x => x.id === id);
   if (!confirm(`Hapus barang "${it.nama}"?\nSemua log pergerakan & peminjaman terkait juga akan dihapus.`)) return;
   try {
-    // Hapus movements & loans terkait
-    const movs = DB.movements.filter(m => m.itemId === id);
-    const loans = DB.loans.filter(l => l.itemId === id);
-    for (const m of movs) await deleteFromFirestore('movements', m.id);
-    for (const l of loans) await deleteFromFirestore('loans', l.id);
-    await deleteFromFirestore('items', id);
-    toast('Barang dihapus', 'info');
-  } catch (err) {
-    toast('Gagal menghapus: ' + err.message, 'error');
-  }
+    const movs = DB.movements.filter(m => m.itemId === id); const loans = DB.loans.filter(l => l.itemId === id);
+    for (const m of movs) await deleteFromFirestore('sibeng_movements', m.id);
+    for (const l of loans) await deleteFromFirestore('sibeng_loans', l.id);
+    await deleteFromFirestore('sibeng_items', id); toast('Barang dihapus', 'info');
+  } catch (err) { toast('Gagal: ' + err.message, 'error'); }
 }
-
 function showDetailItem(id) {
-  const it = DB.items.find(x => x.id === id);
-  if (!it) return;
-  const kat = DB.kategori.find(k => k.id === it.kategoriId);
-  const lok = DB.lokasi.find(l => l.id === it.lokasiId);
+  const it = DB.items.find(x => x.id === id); if (!it) return;
+  const kat = DB.kategori.find(k => k.id === it.kategoriId); const lok = DB.lokasi.find(l => l.id === it.lokasiId);
   const movs = DB.movements.filter(m => m.itemId === id).sort((a,b) => (b.createdAt||'').localeCompare(a.createdAt||''));
   const loans = DB.loans.filter(l => l.itemId === id).sort((a,b) => (b.tglPinjam||'').localeCompare(a.tglPinjam||''));
   const stokTersedia = it.jumlah - (it.jumlahRusak || 0) - getJumlahDipinjam(id);
@@ -1337,12 +1101,7 @@ function showDetailItem(id) {
         `<div class="space-y-1 max-h-40 overflow-y-auto">${movs.slice(0,10).map(m => {
           const icons = {masuk:'📥',keluar:'📤',rusak:'⚠️',perbaikan:'🔧',penyesuaian:'📊'};
           const colors = {masuk:'bg-green-50 text-green-700',keluar:'bg-blue-50 text-blue-700',rusak:'bg-red-50 text-red-700',perbaikan:'bg-amber-50 text-amber-700',penyesuaian:'bg-gray-100 text-gray-700'};
-          return `<div class="flex items-center gap-2 p-2 ${colors[m.jenis]} rounded-lg text-xs">
-            <span>${icons[m.jenis]}</span>
-            <span class="font-semibold">${m.jumlah} ${it.satuan}</span>
-            <span>• ${tgl(m.tanggal)}</span>
-            <span class="flex-1 truncate">${m.keterangan||'-'}</span>
-          </div>`;
+          return `<div class="flex items-center gap-2 p-2 ${colors[m.jenis]} rounded-lg text-xs"><span>${icons[m.jenis]}</span><span class="font-semibold">${m.jumlah} ${it.satuan}</span><span>• ${tgl(m.tanggal)}</span><span class="flex-1 truncate">${m.keterangan||'-'}</span></div>`;
         }).join('')}</div>`}
     </div>
     <div>
@@ -1350,12 +1109,7 @@ function showDetailItem(id) {
       ${loans.length === 0 ? '<p class="text-gray-500 text-sm italic">Belum ada peminjaman</p>' :
         `<div class="space-y-1 max-h-40 overflow-y-auto">${loans.slice(0,10).map(l => {
           const stColor = l.status === 'Dikembalikan' ? 'bg-green-100 text-green-700' : (l.status === 'Terlambat' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700');
-          return `<div class="flex items-center gap-2 p-2 bg-gray-50 rounded-lg text-xs">
-            <span class="font-semibold">${l.peminjam}</span>
-            <span>• ${l.jumlah} ${it.satuan}</span>
-            <span>• ${tgl(l.tglPinjam)}</span>
-            <span class="ml-auto px-2 py-0.5 rounded-full ${stColor} font-semibold">${l.status}</span>
-          </div>`;
+          return `<div class="flex items-center gap-2 p-2 bg-gray-50 rounded-lg text-xs"><span class="font-semibold">${l.peminjam}</span><span>• ${l.jumlah} ${it.satuan}</span><span>• ${tgl(l.tglPinjam)}</span><span class="ml-auto px-2 py-0.5 rounded-full ${stColor} font-semibold">${l.status}</span></div>`;
         }).join('')}</div>`}
     </div>
     <div class="flex gap-2 mt-5 pt-4 border-t">
@@ -1366,29 +1120,22 @@ function showDetailItem(id) {
   `;
   document.getElementById('modalDetail').classList.add('show');
 }
-
 function quickPergerakan(itemId) { openPergerakanModal(); document.getElementById('movItem').value = itemId; }
 function quickPinjam(itemId) { openPeminjamanModal(); document.getElementById('pinjamItem').value = itemId; }
-function getJumlahDipinjam(itemId) {
-  return DB.loans.filter(l => l.itemId === itemId && l.status !== 'Dikembalikan').reduce((s,l) => s + (l.jumlah||0), 0);
-}
+function getJumlahDipinjam(itemId) { return DB.loans.filter(l => l.itemId === itemId && l.status !== 'Dikembalikan').reduce((s,l) => s + (l.jumlah||0), 0); }
 
 function renderInventaris() {
-  const fKat = document.getElementById('filterKategori');
-  const fLok = document.getElementById('filterLokasi');
+  const fKat = document.getElementById('filterKategori'); const fLok = document.getElementById('filterLokasi');
   const curKat = fKat.value, curLok = fLok.value;
   fKat.innerHTML = '<option value="">Semua Kategori</option>' + DB.kategori.map(k => `<option value="${k.id}">${k.ikon||''} ${k.nama}</option>`).join('');
   fLok.innerHTML = '<option value="">Semua Lokasi</option>' + DB.lokasi.map(l => `<option value="${l.id}">📍 ${l.nama}</option>`).join('');
   fKat.value = curKat; fLok.value = curLok;
   const fK = fKat.value, fL = fLok.value;
-  const fKon = document.getElementById('filterKondisi').value;
-  const fSt = document.getElementById('filterStatus').value;
+  const fKon = document.getElementById('filterKondisi').value; const fSt = document.getElementById('filterStatus').value;
   const fC = document.getElementById('filterCari').value.toLowerCase();
   let list = DB.items.filter(it => {
-    if (fK && it.kategoriId !== fK) return false;
-    if (fL && it.lokasiId !== fL) return false;
-    if (fKon && it.kondisi !== fKon) return false;
-    if (fSt && it.status !== fSt) return false;
+    if (fK && it.kategoriId !== fK) return false; if (fL && it.lokasiId !== fL) return false;
+    if (fKon && it.kondisi !== fKon) return false; if (fSt && it.status !== fSt) return false;
     if (fC && !(it.kode.toLowerCase().includes(fC) || it.nama.toLowerCase().includes(fC) || (it.merek||'').toLowerCase().includes(fC))) return false;
     return true;
   });
@@ -1404,25 +1151,18 @@ function renderInventaris() {
   }
   let totalNilai = 0, totalStok = 0;
   const rows = list.map((it, i) => {
-    const kat = DB.kategori.find(k => k.id === it.kategoriId);
-    const lok = DB.lokasi.find(l => l.id === it.lokasiId);
-    const dipinjam = getJumlahDipinjam(it.id);
-    const tersedia = it.jumlah - (it.jumlahRusak||0) - dipinjam;
+    const kat = DB.kategori.find(k => k.id === it.kategoriId); const lok = DB.lokasi.find(l => l.id === it.lokasiId);
+    const dipinjam = getJumlahDipinjam(it.id); const tersedia = it.jumlah - (it.jumlahRusak||0) - dipinjam;
     const condClass = it.kondisi === 'Baik' ? 'cond-baik' : (it.kondisi === 'Rusak Ringan' ? 'cond-rusak-ringan' : 'cond-rusak-berat');
     const statusClass = 'status-' + (it.status || 'aktif').toLowerCase().replace(' ', '-');
     const isLow = it.stokMinimum > 0 && tersedia <= it.stokMinimum;
-    totalNilai += (it.hargaPerolehan || 0) * it.jumlah;
-    totalStok += it.jumlah;
+    totalNilai += (it.hargaPerolehan || 0) * it.jumlah; totalStok += it.jumlah;
     return `<tr class="table-row border-b border-gray-100 ${isLow ? 'stock-low' : ''}">
       <td class="p-3 text-center text-gray-500 font-semibold">${i+1}</td>
       <td class="p-3">
         <div class="flex items-center gap-2">
           ${it.gambar ? `<img src="${it.gambar}" class="item-thumbnail clickable-thumbnail" alt="${it.nama}" onclick="openLightbox('${it.gambar}')">` : '<div class="item-thumbnail bg-gray-100 flex items-center justify-center text-lg text-gray-400">📦</div>'}
-          <div>
-            <div class="font-mono text-xs text-gray-500">${it.kode}</div>
-            <div class="font-semibold text-gray-800">${it.nama}</div>
-            ${it.merek || it.tipe ? `<div class="text-xs text-gray-500">${it.merek||''} ${it.tipe?'/ '+it.tipe:''}</div>` : ''}
-          </div>
+          <div><div class="font-mono text-xs text-gray-500">${it.kode}</div><div class="font-semibold text-gray-800">${it.nama}</div>${it.merek || it.tipe ? `<div class="text-xs text-gray-500">${it.merek||''} ${it.tipe?'/ '+it.tipe:''}</div>` : ''}</div>
         </div>
       </td>
       <td class="p-3"><span class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-lg bg-gray-100 font-semibold">${kat?.ikon||''} ${kat?.nama||'-'}</span></td>
@@ -1443,24 +1183,17 @@ function renderInventaris() {
     <div class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead><tr class="bg-gradient-to-r from-teal-50 to-green-50 text-gray-700">
-          <th class="p-3 text-left text-xs font-bold uppercase">No</th>
-          <th class="p-3 text-left text-xs font-bold uppercase">Foto / Kode / Nama</th>
-          <th class="p-3 text-left text-xs font-bold uppercase">Kategori</th>
-          <th class="p-3 text-left text-xs font-bold uppercase">Lokasi</th>
-          <th class="p-3 text-center text-xs font-bold uppercase">Tersedia</th>
-          <th class="p-3 text-center text-xs font-bold uppercase">Rusak / Pinjam</th>
-          <th class="p-3 text-center text-xs font-bold uppercase">Kondisi</th>
-          <th class="p-3 text-center text-xs font-bold uppercase">Status</th>
-          <th class="p-3 text-right text-xs font-bold uppercase">Harga</th>
-          <th class="p-3 text-center text-xs font-bold uppercase">Aksi</th>
+          <th class="p-3 text-left text-xs font-bold uppercase">No</th><th class="p-3 text-left text-xs font-bold uppercase">Foto / Kode / Nama</th>
+          <th class="p-3 text-left text-xs font-bold uppercase">Kategori</th><th class="p-3 text-left text-xs font-bold uppercase">Lokasi</th>
+          <th class="p-3 text-center text-xs font-bold uppercase">Tersedia</th><th class="p-3 text-center text-xs font-bold uppercase">Rusak / Pinjam</th>
+          <th class="p-3 text-center text-xs font-bold uppercase">Kondisi</th><th class="p-3 text-center text-xs font-bold uppercase">Status</th>
+          <th class="p-3 text-right text-xs font-bold uppercase">Harga</th><th class="p-3 text-center text-xs font-bold uppercase">Aksi</th>
         </tr></thead>
         <tbody>${rows}</tbody>
         <tfoot><tr class="bg-gradient-to-r from-teal-50 to-green-50 font-bold">
           <td colspan="4" class="p-3 text-right text-gray-700">Total: ${list.length} barang</td>
-          <td class="p-3 text-center text-teal-700">${totalStok}</td>
-          <td colspan="3"></td>
-          <td class="p-3 text-right text-green-700">${rp(totalNilai)}</td>
-          <td></td>
+          <td class="p-3 text-center text-teal-700">${totalStok}</td><td colspan="3"></td>
+          <td class="p-3 text-right text-green-700">${rp(totalNilai)}</td><td></td>
         </tr></tfoot>
       </table>
     </div>
@@ -1471,68 +1204,36 @@ function renderInventaris() {
 function openPergerakanModal() {
   if (DB.items.length === 0) { toast('Tambahkan barang terlebih dahulu!', 'warning'); return; }
   document.getElementById('movItem').innerHTML = DB.items.map(it => `<option value="${it.id}">${it.kode} - ${it.nama}</option>`).join('');
-  document.getElementById('movJenis').value = 'masuk';
-  document.getElementById('movJumlah').value = 1;
+  document.getElementById('movJenis').value = 'masuk'; document.getElementById('movJumlah').value = 1;
   document.getElementById('movTanggal').value = new Date().toISOString().slice(0,10);
-  document.getElementById('movOleh').value = '';
-  document.getElementById('movKet').value = '';
+  document.getElementById('movOleh').value = ''; document.getElementById('movKet').value = '';
   document.getElementById('modalPergerakan').classList.add('show');
 }
-
 async function savePergerakan() {
-  const itemId = document.getElementById('movItem').value;
-  const jenis = document.getElementById('movJenis').value;
+  const itemId = document.getElementById('movItem').value; const jenis = document.getElementById('movJenis').value;
   const jumlah = parseFloat(document.getElementById('movJumlah').value) || 0;
   if (jumlah <= 0) { toast('Jumlah harus lebih dari 0!', 'error'); return; }
-  const it = DB.items.find(x => x.id === itemId);
-  if (!it) return;
-  
-  // Update stok item
+  const it = DB.items.find(x => x.id === itemId); if (!it) return;
   const updateData = {};
   if (jenis === 'masuk') updateData.jumlah = it.jumlah + jumlah;
-  else if (jenis === 'keluar') {
-    if (jumlah > it.jumlah) { toast('Stok tidak mencukupi!', 'error'); return; }
-    updateData.jumlah = it.jumlah - jumlah;
-  } else if (jenis === 'rusak') {
-    if (jumlah > it.jumlah - (it.jumlahRusak||0)) { toast('Stok baik tidak mencukupi!', 'error'); return; }
-    updateData.jumlahRusak = (it.jumlahRusak||0) + jumlah;
-  } else if (jenis === 'perbaikan') {
-    if (jumlah > (it.jumlahRusak||0)) { toast('Stok rusak tidak mencukupi!', 'error'); return; }
-    updateData.jumlahRusak = (it.jumlahRusak||0) - jumlah;
-  }
-  
+  else if (jenis === 'keluar') { if (jumlah > it.jumlah) { toast('Stok tidak mencukupi!', 'error'); return; } updateData.jumlah = it.jumlah - jumlah; }
+  else if (jenis === 'rusak') { if (jumlah > it.jumlah - (it.jumlahRusak||0)) { toast('Stok baik tidak mencukupi!', 'error'); return; } updateData.jumlahRusak = (it.jumlahRusak||0) + jumlah; }
+  else if (jenis === 'perbaikan') { if (jumlah > (it.jumlahRusak||0)) { toast('Stok rusak tidak mencukupi!', 'error'); return; } updateData.jumlahRusak = (it.jumlahRusak||0) - jumlah; }
   try {
-    await saveToFirestore('items', itemId, updateData);
-    await saveToFirestore('movements', null, {
-      itemId, jenis, jumlah,
-      tanggal: document.getElementById('movTanggal').value,
-      oleh: document.getElementById('movOleh').value.trim(),
-      keterangan: document.getElementById('movKet').value.trim(),
-      createdAt: new Date().toISOString()
-    });
-    closeModal('modalPergerakan');
-    toast('Pergerakan tercatat!', 'success');
-  } catch (err) {
-    toast('Gagal menyimpan: ' + err.message, 'error');
-  }
+    await saveToFirestore('sibeng_items', itemId, updateData);
+    await saveToFirestore('sibeng_movements', null, { itemId, jenis, jumlah, tanggal: document.getElementById('movTanggal').value, oleh: document.getElementById('movOleh').value.trim(), keterangan: document.getElementById('movKet').value.trim(), createdAt: new Date().toISOString() });
+    closeModal('modalPergerakan'); toast('Pergerakan tercatat!', 'success');
+  } catch (err) { toast('Gagal: ' + err.message, 'error'); }
 }
-
 async function deletePergerakan(id) {
   if (!confirm('Hapus log pergerakan ini? Stok TIDAK akan dikoreksi otomatis.')) return;
-  try {
-    await deleteFromFirestore('movements', id);
-    toast('Log dihapus', 'info');
-  } catch (err) {
-    toast('Gagal menghapus: ' + err.message, 'error');
-  }
+  try { await deleteFromFirestore('sibeng_movements', id); toast('Log dihapus', 'info'); } catch (err) { toast('Gagal: ' + err.message, 'error'); }
 }
-
 function renderPergerakan() {
   const container = document.getElementById('pergerakanContainer');
   if (DB.movements.length === 0) {
     container.innerHTML = `<div class="bg-white rounded-2xl shadow-lg"><div class="empty-state">
-      <div class="empty-state-icon">🔄</div>
-      <h3 class="text-xl font-bold text-gray-700 mb-2">Belum Ada Pergerakan</h3>
+      <div class="empty-state-icon">🔄</div><h3 class="text-xl font-bold text-gray-700 mb-2">Belum Ada Pergerakan</h3>
       <p class="text-gray-500 mb-5">Catat pergerakan barang masuk/keluar/rusak</p>
       <button onclick="openPergerakanModal()" class="btn btn-primary px-6 py-3 rounded-xl font-semibold">+ Catat Pergerakan</button>
     </div></div>`;
@@ -1546,12 +1247,9 @@ function renderPergerakan() {
     <div class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead><tr class="bg-gradient-to-r from-indigo-50 to-purple-50 text-gray-700">
-          <th class="p-3 text-left text-xs font-bold uppercase">Tanggal</th>
-          <th class="p-3 text-left text-xs font-bold uppercase">Jenis</th>
-          <th class="p-3 text-left text-xs font-bold uppercase">Barang</th>
-          <th class="p-3 text-center text-xs font-bold uppercase">Jumlah</th>
-          <th class="p-3 text-left text-xs font-bold uppercase">Oleh</th>
-          <th class="p-3 text-left text-xs font-bold uppercase">Keterangan</th>
+          <th class="p-3 text-left text-xs font-bold uppercase">Tanggal</th><th class="p-3 text-left text-xs font-bold uppercase">Jenis</th>
+          <th class="p-3 text-left text-xs font-bold uppercase">Barang</th><th class="p-3 text-center text-xs font-bold uppercase">Jumlah</th>
+          <th class="p-3 text-left text-xs font-bold uppercase">Oleh</th><th class="p-3 text-left text-xs font-bold uppercase">Keterangan</th>
           <th class="p-3 text-center text-xs font-bold uppercase">Aksi</th>
         </tr></thead>
         <tbody>${sorted.map(m => {
@@ -1561,8 +1259,7 @@ function renderPergerakan() {
             <td class="p-3"><span class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-lg font-semibold ${colors[m.jenis]}">${icons[m.jenis]} ${labels[m.jenis]}</span></td>
             <td class="p-3"><div class="font-semibold">${it?.nama||'[dihapus]'}</div><div class="text-xs text-gray-500 font-mono">${it?.kode||''}</div></td>
             <td class="p-3 text-center font-bold">${m.jumlah} ${it?.satuan||''}</td>
-            <td class="p-3 text-sm">${m.oloh || '-'}</td>
-            <td class="p-3 text-xs text-gray-600">${m.keterangan || '-'}</td>
+            <td class="p-3 text-sm">${m.oloh || '-'}</td><td class="p-3 text-xs text-gray-600">${m.keterangan || '-'}</td>
             <td class="p-3 text-center"><button onclick="deletePergerakan('${m.id}')" class="btn w-8 h-8 rounded-lg bg-red-50 hover:bg-red-100 text-red-600">🗑️</button></td>
           </tr>`;
         }).join('')}</tbody>
@@ -1578,41 +1275,30 @@ function openPeminjamanModal(id = null) {
     const tersedia = it.jumlah - (it.jumlahRusak||0) - getJumlahDipinjam(it.id);
     return `<option value="${it.id}">${it.kode} - ${it.nama} (tersedia: ${tersedia} ${it.satuan})</option>`;
   }).join('');
-  document.getElementById('pinjamId').value = '';
-  document.getElementById('pinjamNama').value = '';
-  document.getElementById('pinjamJenis').value = 'Siswa';
-  document.getElementById('pinjamJumlah').value = 1;
+  document.getElementById('pinjamId').value = ''; document.getElementById('pinjamNama').value = '';
+  document.getElementById('pinjamJenis').value = 'Siswa'; document.getElementById('pinjamJumlah').value = 1;
   document.getElementById('pinjamTglPinjam').value = new Date().toISOString().slice(0,10);
   const nextWeek = new Date(); nextWeek.setDate(nextWeek.getDate() + 7);
   document.getElementById('pinjamTglKembali').value = nextWeek.toISOString().slice(0,10);
-  document.getElementById('pinjamKet').value = '';
-  document.getElementById('judulPinjam').textContent = 'Pinjamkan Alat';
+  document.getElementById('pinjamKet').value = ''; document.getElementById('judulPinjam').textContent = 'Pinjamkan Alat';
   if (id) {
     const l = DB.loans.find(x => x.id === id);
     if (l) {
-      document.getElementById('pinjamId').value = l.id;
-      document.getElementById('pinjamItem').value = l.itemId;
-      document.getElementById('pinjamNama').value = l.peminjam;
-      document.getElementById('pinjamJenis').value = l.jenisPeminjam;
-      document.getElementById('pinjamJumlah').value = l.jumlah;
-      document.getElementById('pinjamTglPinjam').value = l.tglPinjam;
-      document.getElementById('pinjamTglKembali').value = l.tglKembaliRencana || '';
-      document.getElementById('pinjamKet').value = l.keterangan || '';
+      document.getElementById('pinjamId').value = l.id; document.getElementById('pinjamItem').value = l.itemId;
+      document.getElementById('pinjamNama').value = l.peminjam; document.getElementById('pinjamJenis').value = l.jenisPeminjam;
+      document.getElementById('pinjamJumlah').value = l.jumlah; document.getElementById('pinjamTglPinjam').value = l.tglPinjam;
+      document.getElementById('pinjamTglKembali').value = l.tglKembaliRencana || ''; document.getElementById('pinjamKet').value = l.keterangan || '';
       document.getElementById('judulPinjam').textContent = 'Edit Peminjaman';
     }
   }
   document.getElementById('modalPeminjaman').classList.add('show');
 }
-
 async function savePeminjaman() {
   const id = document.getElementById('pinjamId').value;
   const data = {
-    itemId: document.getElementById('pinjamItem').value,
-    peminjam: document.getElementById('pinjamNama').value.trim(),
-    jenisPeminjam: document.getElementById('pinjamJenis').value,
-    jumlah: parseFloat(document.getElementById('pinjamJumlah').value) || 0,
-    tglPinjam: document.getElementById('pinjamTglPinjam').value,
-    tglKembaliRencana: document.getElementById('pinjamTglKembali').value,
+    itemId: document.getElementById('pinjamItem').value, peminjam: document.getElementById('pinjamNama').value.trim(),
+    jenisPeminjam: document.getElementById('pinjamJenis').value, jumlah: parseFloat(document.getElementById('pinjamJumlah').value) || 0,
+    tglPinjam: document.getElementById('pinjamTglPinjam').value, tglKembaliRencana: document.getElementById('pinjamTglKembali').value,
     keterangan: document.getElementById('pinjamKet').value.trim()
   };
   if (!data.peminjam) { toast('Nama peminjam wajib diisi!', 'error'); return; }
@@ -1620,78 +1306,40 @@ async function savePeminjaman() {
   const it = DB.items.find(x => x.id === data.itemId);
   const tersedia = it.jumlah - (it.jumlahRusak||0) - getJumlahDipinjam(it.id) + (id ? DB.loans.find(l => l.id === id).jumlah : 0);
   if (data.jumlah > tersedia) { toast(`Stok tersedia hanya ${tersedia} ${it.satuan}!`, 'error'); return; }
-  
   try {
-    if (id) {
-      await saveToFirestore('loans', id, data);
-      toast('Peminjaman diperbarui!', 'success');
-    } else {
-      data.status = 'Dipinjam';
-      data.createdAt = new Date().toISOString();
-      const newId = await saveToFirestore('loans', null, data);
-      await saveToFirestore('movements', null, {
-        itemId: data.itemId, jenis: 'keluar', jumlah: data.jumlah,
-        tanggal: data.tglPinjam, oleh: data.peminjam,
-        keterangan: `Peminjaman oleh ${data.peminjam}`, createdAt: new Date().toISOString()
-      });
+    if (id) { await saveToFirestore('sibeng_loans', id, data); toast('Peminjaman diperbarui!', 'success'); }
+    else {
+      data.status = 'Dipinjam'; data.approvalStatus = 'approved'; data.returnApprovalStatus = 'none'; data.createdAt = new Date().toISOString();
+      const newId = await saveToFirestore('sibeng_loans', null, data);
+      await saveToFirestore('sibeng_movements', null, { itemId: data.itemId, jenis: 'keluar', jumlah: data.jumlah, tanggal: data.tglPinjam, oleh: data.peminjam, keterangan: `Peminjaman oleh ${data.peminjam}`, createdAt: new Date().toISOString() });
       toast('Peminjaman tercatat!', 'success');
     }
     closeModal('modalPeminjaman');
-  } catch (err) {
-    toast('Gagal menyimpan: ' + err.message, 'error');
-  }
+  } catch (err) { toast('Gagal: ' + err.message, 'error'); }
 }
-
 async function kembalikanPinjam(id) {
-  const l = DB.loans.find(x => x.id === id);
-  if (!l) return;
+  const l = DB.loans.find(x => x.id === id); if (!l) return;
   if (!confirm(`Konfirmasi pengembalian dari ${l.peminjam}?`)) return;
   try {
-    await saveToFirestore('loans', id, {
-      status: 'Dikembalikan',
-      tglKembaliAktual: new Date().toISOString().slice(0,10)
-    });
-    await saveToFirestore('movements', null, {
-      itemId: l.itemId, jenis: 'masuk', jumlah: l.jumlah,
-      tanggal: new Date().toISOString().slice(0,10), oleh: l.peminjam,
-      keterangan: `Pengembalian dari ${l.peminjam}`, createdAt: new Date().toISOString()
-    });
+    await saveToFirestore('sibeng_loans', id, { status: 'Dikembalikan', tglKembaliAktual: new Date().toISOString().slice(0,10) });
+    await saveToFirestore('sibeng_movements', null, { itemId: l.itemId, jenis: 'masuk', jumlah: l.jumlah, tanggal: new Date().toISOString().slice(0,10), oleh: l.peminjam, keterangan: `Pengembalian dari ${l.peminjam}`, createdAt: new Date().toISOString() });
     toast('Alat dikembalikan!', 'success');
-  } catch (err) {
-    toast('Gagal: ' + err.message, 'error');
-  }
+  } catch (err) { toast('Gagal: ' + err.message, 'error'); }
 }
-
 async function deletePinjam(id) {
   if (!confirm('Hapus data peminjaman ini?')) return;
-  try {
-    await deleteFromFirestore('loans', id);
-    toast('Peminjaman dihapus', 'info');
-  } catch (err) {
-    toast('Gagal: ' + err.message, 'error');
-  }
+  try { await deleteFromFirestore('sibeng_loans', id); toast('Peminjaman dihapus', 'info'); } catch (err) { toast('Gagal: ' + err.message, 'error'); }
 }
-
-function filterPinjam(status) { 
-  currentPinjamFilter = status; 
-  renderPeminjaman(); 
-}
-
+function filterPinjam(status) { currentPinjamFilter = status; renderPeminjaman(); }
 function renderPeminjaman() {
   const container = document.getElementById('peminjamanContainer');
-  let list = [...DB.loans];
-  const today = new Date().toISOString().slice(0,10);
-  list.forEach(l => {
-    if (l.status === 'Dipinjam' && l.tglKembaliRencana && l.tglKembaliRencana < today) {
-      l.status = 'Terlambat';
-    }
-  });
+  let list = [...DB.loans]; const today = new Date().toISOString().slice(0,10);
+  list.forEach(l => { if (l.status === 'Dipinjam' && l.tglKembaliRencana && l.tglKembaliRencana < today) { l.status = 'Terlambat'; } });
   if (currentPinjamFilter) list = list.filter(l => l.status === currentPinjamFilter);
   list.sort((a,b) => (b.tglPinjam || '').localeCompare(a.tglPinjam || ''));
   if (list.length === 0) {
     container.innerHTML = `<div class="bg-white rounded-2xl shadow-lg"><div class="empty-state">
-      <div class="empty-state-icon">🤝</div>
-      <h3 class="text-xl font-bold text-gray-700 mb-2">${DB.loans.length === 0 ? 'Belum Ada Peminjaman' : 'Tidak Ada Hasil'}</h3>
+      <div class="empty-state-icon">🤝</div><h3 class="text-xl font-bold text-gray-700 mb-2">${DB.loans.length === 0 ? 'Belum Ada Peminjaman' : 'Tidak Ada Hasil'}</h3>
       <p class="text-gray-500 mb-5">${DB.loans.length === 0 ? 'Catat peminjaman alat oleh siswa/guru' : 'Coba ubah filter'}</p>
       ${DB.loans.length === 0 ? `<button onclick="openPeminjamanModal()" class="btn btn-warning px-6 py-3 rounded-xl font-semibold">+ Pinjamkan Alat</button>` : ''}
     </div></div>`;
@@ -1705,8 +1353,7 @@ function renderPeminjaman() {
       <td class="p-3"><div class="font-semibold">${it?.nama||'[dihapus]'}</div><div class="text-xs text-gray-500 font-mono">${it?.kode||''}</div></td>
       <td class="p-3"><div class="font-semibold">${l.peminjam}</div><div class="text-xs text-gray-500">${l.jenisPeminjam}</div></td>
       <td class="p-3 text-center font-bold">${l.jumlah} ${it?.satuan||''}</td>
-      <td class="p-3 text-xs">${tgl(l.tglKembaliRencana)}</td>
-      <td class="p-3 text-xs">${l.tglKembaliAktual ? tgl(l.tglKembaliAktual) : '-'}</td>
+      <td class="p-3 text-xs">${tgl(l.tglKembaliRencana)}</td><td class="p-3 text-xs">${l.tglKembaliAktual ? tgl(l.tglKembaliAktual) : '-'}</td>
       <td class="p-3 text-center"><span class="text-xs px-2 py-1 rounded-full font-semibold ${stColor}">${l.status}</span></td>
       <td class="p-3"><div class="flex gap-1 justify-center">
         ${l.status !== 'Dikembalikan' ? `<button onclick="kembalikanPinjam('${l.id}')" class="btn px-2 py-1 rounded-lg bg-green-50 hover:bg-green-100 text-green-700 text-xs font-semibold" title="Kembalikan">✅ Kembali</button>` : ''}
@@ -1718,19 +1365,126 @@ function renderPeminjaman() {
     <div class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead><tr class="bg-gradient-to-r from-amber-50 to-orange-50 text-gray-700">
-          <th class="p-3 text-left text-xs font-bold uppercase">Tgl Pinjam</th>
-          <th class="p-3 text-left text-xs font-bold uppercase">Barang</th>
-          <th class="p-3 text-left text-xs font-bold uppercase">Peminjam</th>
-          <th class="p-3 text-center text-xs font-bold uppercase">Jumlah</th>
-          <th class="p-3 text-left text-xs font-bold uppercase">Jatuh Tempo</th>
-          <th class="p-3 text-left text-xs font-bold uppercase">Tgl Kembali</th>
-          <th class="p-3 text-center text-xs font-bold uppercase">Status</th>
-          <th class="p-3 text-center text-xs font-bold uppercase">Aksi</th>
+          <th class="p-3 text-left text-xs font-bold uppercase">Tgl Pinjam</th><th class="p-3 text-left text-xs font-bold uppercase">Barang</th>
+          <th class="p-3 text-left text-xs font-bold uppercase">Peminjam</th><th class="p-3 text-center text-xs font-bold uppercase">Jumlah</th>
+          <th class="p-3 text-left text-xs font-bold uppercase">Jatuh Tempo</th><th class="p-3 text-left text-xs font-bold uppercase">Tgl Kembali</th>
+          <th class="p-3 text-center text-xs font-bold uppercase">Status</th><th class="p-3 text-center text-xs font-bold uppercase">Aksi</th>
         </tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>
   </div>`;
+}
+
+// ==================== 🆕 USULAN BARANG (APPROVAL SYSTEM) ====================
+function renderUsulan() {
+  const container = document.getElementById('usulanContainer');
+  if (DB.proposals.length === 0) {
+    container.innerHTML = `<div class="bg-white rounded-2xl shadow-lg"><div class="empty-state">
+      <div class="empty-state-icon">📭</div>
+      <h3 class="text-xl font-bold text-gray-700 mb-2">Belum Ada Usulan</h3>
+      <p class="text-gray-500">Belum ada usulan barang baru dari SIBENG-KLIEN</p>
+    </div></div>`;
+    return;
+  }
+  const pending = DB.proposals.filter(p => p.approvalStatus === 'pending');
+  const approved = DB.proposals.filter(p => p.approvalStatus === 'approved');
+  const rejected = DB.proposals.filter(p => p.approvalStatus === 'rejected');
+  
+  container.innerHTML = `
+    <div class="mb-6">
+      <h3 class="font-bold text-gray-800 text-lg mb-3 flex items-center gap-2">
+        <span class="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center">⏳</span>
+        Menunggu Persetujuan (${pending.length})
+      </h3>
+      ${pending.length === 0 ? '<p class="text-gray-500 text-sm italic">Tidak ada usulan pending</p>' :
+        `<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">${pending.map(p => renderProposalCard(p)).join('')}</div>`
+      }
+    </div>
+    <div class="mb-6">
+      <h3 class="font-bold text-gray-800 text-lg mb-3 flex items-center gap-2">
+        <span class="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">✅</span>
+        Disetujui (${approved.length})
+      </h3>
+      ${approved.length === 0 ? '<p class="text-gray-500 text-sm italic">Belum ada yang disetujui</p>' :
+        `<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">${approved.map(p => renderProposalCard(p)).join('')}</div>`
+      }
+    </div>
+    <div>
+      <h3 class="font-bold text-gray-800 text-lg mb-3 flex items-center gap-2">
+        <span class="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center">❌</span>
+        Ditolak (${rejected.length})
+      </h3>
+      ${rejected.length === 0 ? '<p class="text-gray-500 text-sm italic">Belum ada yang ditolak</p>' :
+        `<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">${rejected.map(p => renderProposalCard(p)).join('')}</div>`
+      }
+    </div>
+  `;
+}
+
+function renderProposalCard(p) {
+  const kat = DB.kategori.find(k => k.id === p.kategoriId);
+  const statusClass = p.approvalStatus === 'pending' ? 'status-pending' : (p.approvalStatus === 'approved' ? 'status-approved' : 'status-rejected');
+  const statusText = p.approvalStatus === 'pending' ? '⏳ Menunggu' : (p.approvalStatus === 'approved' ? '✅ Disetujui' : '❌ Ditolak');
+  return `<div class="bg-white rounded-2xl shadow-lg p-5 proposal-card">
+    <div class="flex items-start justify-between mb-3">
+      <div class="flex-1">
+        <h3 class="font-bold text-gray-800">${p.nama}</h3>
+        <p class="text-xs text-gray-500">${kat?.ikon||''} ${kat?.nama||'-'} • ${p.jumlah} ${p.satuan} • ${rp(p.harga)}</p>
+      </div>
+      <span class="status-badge ${statusClass}">${statusText}</span>
+    </div>
+    <div class="text-xs text-gray-600 space-y-1 mb-3">
+      ${p.merek ? `<div>🏷️ Merek: ${p.merek}</div>` : ''}
+      <div>👤 Pengusul: ${p.pengusul}</div>
+      <div>📅 ${tgl(p.createdAt)}</div>
+      <div class="italic bg-gray-50 p-2 rounded">📝 ${p.alasan}</div>
+      ${p.rejectionReason ? `<div class="text-red-600 font-semibold">❌ ${p.rejectionReason}</div>` : ''}
+    </div>
+    ${p.approvalStatus === 'pending' ? `
+      <div class="flex gap-2">
+        <button onclick="approveProposal('${p.id}', false)" class="btn flex-1 bg-red-50 hover:bg-red-100 text-red-700 py-2 rounded-lg font-semibold text-sm">❌ Tolak</button>
+        <button onclick="approveProposal('${p.id}', true)" class="btn flex-1 bg-green-50 hover:bg-green-100 text-green-700 py-2 rounded-lg font-semibold text-sm">✅ Setujui & Tambah Stok</button>
+      </div>
+    ` : ''}
+  </div>`;
+}
+
+async function approveProposal(proposalId, approve) {
+  const p = DB.proposals.find(x => x.id === proposalId);
+  if (!p) return;
+  if (!approve) {
+    const reason = prompt('Alasan penolakan:', '');
+    if (reason === null) return;
+    try {
+      await db.collection('sibeng_item_proposals').doc(proposalId).update({
+        approvalStatus: 'rejected', rejectionReason: reason || 'Ditolak oleh Kepala Bengkel', approvedAt: new Date().toISOString()
+      });
+      toast('Usulan ditolak', 'warning');
+    } catch (err) { toast('Gagal: ' + err.message, 'error'); }
+  } else {
+    if (!confirm(`Setujui usulan "${p.nama}"?\n\nBarang akan OTOMATIS ditambahkan ke Inventaris SIBENG.`)) return;
+    try {
+      // 1. Tambahkan barang baru ke inventaris (sibeng_items)
+      const newItem = {
+        kode: 'USL-' + Date.now().toString().slice(-6),
+        nama: p.nama, kategoriId: p.kategoriId, lokasiId: '',
+        merek: p.merek || '', tipe: '', tahun: new Date().getFullYear(), asal: 'Usulan Siswa',
+        jumlah: p.jumlah, satuan: p.satuan, jumlahRusak: 0, stokMinimum: 0,
+        hargaPerolehan: p.harga, kondisi: 'Baik', status: 'Aktif',
+        keterangan: `Usulan dari ${p.pengusul}: ${p.alasan}`,
+        gambar: '', createdAt: new Date().toISOString()
+      };
+      await saveToFirestore('sibeng_items', null, newItem);
+      
+      // 2. Update status proposal
+      await db.collection('sibeng_item_proposals').doc(proposalId).update({
+        approvalStatus: 'approved', approvedAt: new Date().toISOString()
+      });
+      
+      toast('✅ Usulan disetujui & barang berhasil ditambahkan ke Inventaris!', 'success');
+    } catch (err) { toast('Gagal: ' + err.message, 'error'); }
+  }
 }
 
 // ==================== DASHBOARD ====================
@@ -1797,7 +1551,6 @@ function generateLaporan(jenis) {
   const tglCetak = new Date().toLocaleDateString('id-ID', {day:'numeric',month:'long',year:'numeric'});
   const kepala = DB.settings.kepala || '_______________________';
   const nip = DB.settings.nip || '____________________';
-
   const kopSurat = generateKopSurat();
   let title = '', content = '';
 
@@ -1809,8 +1562,7 @@ function generateLaporan(jenis) {
       <th class="border p-2 text-center">Thn</th><th class="border p-2 text-center">Jumlah</th><th class="border p-2 text-left">Sat</th>
       <th class="border p-2 text-left">Asal</th><th class="border p-2 text-right">Harga</th><th class="border p-2 text-left">Kondisi</th>
     </tr></thead><tbody>${DB.items.map((it,i) => {
-      const kat = DB.kategori.find(k => k.id === it.kategoriId);
-      const lok = DB.lokasi.find(l => l.id === it.lokasiId);
+      const kat = DB.kategori.find(k => k.id === it.kategoriId); const lok = DB.lokasi.find(l => l.id === it.lokasiId);
       return `<tr><td class="border p-2 text-center">${i+1}</td>
         <td class="border p-2 text-center">${it.gambar ? `<img src="${it.gambar}" style="width:40px;height:40px;object-fit:cover;border-radius:4px;">` : '-'}</td>
         <td class="border p-2 font-mono">${it.kode}</td>
@@ -1832,10 +1584,8 @@ function generateLaporan(jenis) {
       <th class="border p-2 text-center">Dipinjam</th><th class="border p-2 text-center">Tersedia</th><th class="border p-2 text-left">Sat</th>
       <th class="border p-2 text-center">Min</th><th class="border p-2 text-center">Status</th>
     </tr></thead><tbody>${DB.items.map((it,i) => {
-      const lok = DB.lokasi.find(l => l.id === it.lokasiId);
-      const dipinjam = getJumlahDipinjam(it.id);
-      const ters = it.jumlah - (it.jumlahRusak||0) - dipinjam;
-      const isLow = it.stokMinimum > 0 && ters <= it.stokMinimum;
+      const lok = DB.lokasi.find(l => l.id === it.lokasiId); const dipinjam = getJumlahDipinjam(it.id);
+      const ters = it.jumlah - (it.jumlahRusak||0) - dipinjam; const isLow = it.stokMinimum > 0 && ters <= it.stokMinimum;
       return `<tr><td class="border p-2 text-center">${i+1}</td><td class="border p-2 font-mono">${it.kode}</td>
         <td class="border p-2"><strong>${it.nama}</strong></td><td class="border p-2">📍 ${lok?.nama||'-'}</td>
         <td class="border p-2 text-center font-bold">${it.jumlah}</td><td class="border p-2 text-center">${it.jumlahRusak||0}</td>
@@ -1863,8 +1613,7 @@ function generateLaporan(jenis) {
     content = DB.lokasi.map(l => {
       const items = DB.items.filter(it => it.lokasiId === l.id);
       if (items.length === 0) return '';
-      const total = items.reduce((s,it) => s + it.jumlah, 0);
-      const nilai = items.reduce((s,it) => s + (it.hargaPerolehan||0) * it.jumlah, 0);
+      const total = items.reduce((s,it) => s + it.jumlah, 0); const nilai = items.reduce((s,it) => s + (it.hargaPerolehan||0) * it.jumlah, 0);
       return `<div class="mb-6"><h3 class="font-bold bg-teal-100 px-3 py-2 rounded mb-2">📍 ${l.nama} ${l.keterangan?'— '+l.keterangan:''}</h3>
         <table class="w-full text-xs border-collapse"><thead><tr class="bg-gray-100">
           <th class="border p-2 w-8">No</th><th class="border p-2 text-left">Kode</th><th class="border p-2 text-left">Nama</th>
@@ -1921,8 +1670,7 @@ function exportExcel() {
   const inv = [['KARTU INVENTARIS'], [(DB.settings.sekolah||'SMKN 2 DOMPU')], ['T.A. ' + (DB.settings.tahun||'')], []];
   inv.push(['Kode','Nama','Kategori','Lokasi','Merek','Tipe','Tahun','Asal','Jumlah','Satuan','Rusak','Dipinjam','Harga','Kondisi','Status','Keterangan']);
   DB.items.forEach(it => {
-    const kat = DB.kategori.find(k => k.id === it.kategoriId);
-    const lok = DB.lokasi.find(l => l.id === it.lokasiId);
+    const kat = DB.kategori.find(k => k.id === it.kategoriId); const lok = DB.lokasi.find(l => l.id === it.lokasiId);
     inv.push([it.kode, it.nama, kat?.nama||'-', lok?.nama||'-', it.merek||'', it.tipe||'', it.tahun||'', it.asal||'', it.jumlah, it.satuan, it.jumlahRusak||0, getJumlahDipinjam(it.id), it.hargaPerolehan||0, it.kondisi, it.status, it.keterangan||'']);
   });
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(inv), 'Inventaris');
@@ -1946,124 +1694,41 @@ function exportExcel() {
 
 // ==================== BACKUP JSON ====================
 function exportJSON() {
-  const data = {
-    settings: DB.settings,
-    kategori: DB.kategori,
-    lokasi: DB.lokasi,
-    items: DB.items,
-    movements: DB.movements,
-    loans: DB.loans,
-    exportDate: new Date().toISOString()
-  };
+  const data = { settings: DB.settings, kategori: DB.kategori, lokasi: DB.lokasi, items: DB.items, movements: DB.movements, loans: DB.loans, proposals: DB.proposals, exportDate: new Date().toISOString() };
   const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url;
-  a.download = `backup_sibeng_cloud_${new Date().toISOString().slice(0,10)}.json`;
+  a.href = url; a.download = `backup_sibeng_cloud_${new Date().toISOString().slice(0,10)}.json`;
   a.click(); URL.revokeObjectURL(url);
   toast('Backup berhasil diunduh!', 'success');
 }
-
 async function importJSON(e) {
-  const file = e.target.files[0];
-  if (!file) return;
+  const file = e.target.files[0]; if (!file) return;
   const reader = new FileReader();
   reader.onload = async (ev) => {
     try {
       const data = JSON.parse(ev.target.result);
       if (!data.items) throw new Error('Format tidak valid');
       if (!confirm('Data saat ini akan ditimpa. Lanjutkan?')) return;
-      
       toast('Sedang import ke cloud...', 'info');
-      
-      // Import settings
-      if (data.settings) await saveToFirestore('settings', 'main', data.settings);
-      
-      // Import kategori
-      for (const k of (data.kategori || [])) {
-        const { id, ...rest } = k;
-        await saveToFirestore('kategori', id, rest);
-      }
-      
-      // Import lokasi
-      for (const l of (data.lokasi || [])) {
-        const { id, ...rest } = l;
-        await saveToFirestore('lokasi', id, rest);
-      }
-      
-      // Import items
-      for (const it of (data.items || [])) {
-        const { id, ...rest } = it;
-        await saveToFirestore('items', id, rest);
-      }
-      
-      // Import movements
-      for (const m of (data.movements || [])) {
-        const { id, ...rest } = m;
-        await saveToFirestore('movements', id, rest);
-      }
-      
-      // Import loans
-      for (const l of (data.loans || [])) {
-        const { id, ...rest } = l;
-        await saveToFirestore('loans', id, rest);
-      }
-      
+      if (data.settings) await saveToFirestore('sibeng_settings', 'main', data.settings);
+      for (const k of (data.kategori || [])) { const { id, ...rest } = k; await saveToFirestore('sibeng_kategori', id, rest); }
+      for (const l of (data.lokasi || [])) { const { id, ...rest } = l; await saveToFirestore('sibeng_lokasi', id, rest); }
+      for (const it of (data.items || [])) { const { id, ...rest } = it; await saveToFirestore('sibeng_items', id, rest); }
+      for (const m of (data.movements || [])) { const { id, ...rest } = m; await saveToFirestore('sibeng_movements', id, rest); }
+      for (const l of (data.loans || [])) { const { id, ...rest } = l; await saveToFirestore('sibeng_loans', id, rest); }
+      for (const p of (data.proposals || [])) { const { id, ...rest } = p; await saveToFirestore('sibeng_item_proposals', id, rest); }
       toast('Data berhasil diimport ke cloud!', 'success');
-    } catch(err) { 
-      toast('File tidak valid: ' + err.message, 'error'); 
-    }
+    } catch(err) { toast('File tidak valid: ' + err.message, 'error'); }
   };
   reader.readAsText(file);
 }
-
-// ==================== MIGRASI DARI LOCALSTORAGE ====================
-async function migrateFromLocalStorage() {
-  const saved = localStorage.getItem('sibeng_db');
-  if (!saved) {
-    toast('Tidak ada data lama di localStorage', 'info');
-    return;
-  }
-  if (!confirm('Migrasi data dari localStorage ke cloud?\n\nData yang sudah ada di cloud akan ditimpa.')) return;
-  
-  try {
-    const data = JSON.parse(saved);
-    toast('Sedang migrasi ke cloud...', 'info');
-    
-    if (data.settings) await saveToFirestore('settings', 'main', data.settings);
-    for (const k of (data.kategori || [])) {
-      const { id, ...rest } = k;
-      await saveToFirestore('kategori', id, rest);
-    }
-    for (const l of (data.lokasi || [])) {
-      const { id, ...rest } = l;
-      await saveToFirestore('lokasi', id, rest);
-    }
-    for (const it of (data.items || [])) {
-      const { id, ...rest } = it;
-      await saveToFirestore('items', id, rest);
-    }
-    for (const m of (data.movements || [])) {
-      const { id, ...rest } = m;
-      await saveToFirestore('movements', id, rest);
-    }
-    for (const l of (data.loans || [])) {
-      const { id, ...rest } = l;
-      await saveToFirestore('loans', id, rest);
-    }
-    
-    toast('Migrasi berhasil! Data sekarang ada di cloud.', 'success');
-  } catch (err) {
-    toast('Migrasi gagal: ' + err.message, 'error');
-  }
-}
-
 async function resetAll() {
   if (!confirm('⚠️ PERINGATAN: Semua data di cloud akan dihapus permanen!\n\nLanjutkan?')) return;
   if (!confirm('Yakin? Ini konfirmasi terakhir.')) return;
   try {
     toast('Sedang menghapus data cloud...', 'info');
-    const collections = ['kategori', 'lokasi', 'items', 'movements', 'loans'];
+    const collections = ['sibeng_kategori', 'sibeng_lokasi', 'sibeng_items', 'sibeng_movements', 'sibeng_loans', 'sibeng_item_proposals'];
     for (const col of collections) {
       const snapshot = await db.collection(col).get();
       const batch = db.batch();
@@ -2072,9 +1737,23 @@ async function resetAll() {
     }
     toast('Semua data di cloud dihapus', 'info');
     setTimeout(() => location.reload(), 800);
-  } catch (err) {
-    toast('Gagal: ' + err.message, 'error');
-  }
+  } catch (err) { toast('Gagal: ' + err.message, 'error'); }
+}
+async function migrateFromLocalStorage() {
+  const saved = localStorage.getItem('sibeng_db');
+  if (!saved) { toast('Tidak ada data lama di localStorage', 'info'); return; }
+  if (!confirm('Migrasi data dari localStorage ke cloud?\n\nData yang sudah ada di cloud akan ditimpa.')) return;
+  try {
+    const data = JSON.parse(saved);
+    toast('Sedang migrasi ke cloud...', 'info');
+    if (data.settings) await saveToFirestore('sibeng_settings', 'main', data.settings);
+    for (const k of (data.kategori || [])) { const { id, ...rest } = k; await saveToFirestore('sibeng_kategori', id, rest); }
+    for (const l of (data.lokasi || [])) { const { id, ...rest } = l; await saveToFirestore('sibeng_lokasi', id, rest); }
+    for (const it of (data.items || [])) { const { id, ...rest } = it; await saveToFirestore('sibeng_items', id, rest); }
+    for (const m of (data.movements || [])) { const { id, ...rest } = m; await saveToFirestore('sibeng_movements', id, rest); }
+    for (const l of (data.loans || [])) { const { id, ...rest } = l; await saveToFirestore('sibeng_loans', id, rest); }
+    toast('Migrasi berhasil! Data sekarang ada di cloud.', 'success');
+  } catch (err) { toast('Migrasi gagal: ' + err.message, 'error'); }
 }
 
 // ==================== SETTINGS ====================
@@ -2088,10 +1767,8 @@ function loadSettingsForm() {
   document.getElementById('setTahun').value = DB.settings.tahun || '';
   document.getElementById('setKepala').value = DB.settings.kepala || '';
   document.getElementById('setNIP').value = DB.settings.nip || '';
-  updateLogoPreview('kiri');
-  updateLogoPreview('kanan');
+  updateLogoPreview('kiri'); updateLogoPreview('kanan');
 }
-
 async function saveSettings() {
   DB.settings.provinsi = document.getElementById('setProvinsi').value;
   DB.settings.dinas = document.getElementById('setDinas').value;
@@ -2103,19 +1780,14 @@ async function saveSettings() {
   DB.settings.kepala = document.getElementById('setKepala').value;
   DB.settings.nip = document.getElementById('setNIP').value;
   try {
-    await saveToFirestore('settings', 'main', DB.settings);
-    updateHeader();
-    toast('Pengaturan disimpan ke cloud!', 'success');
-  } catch (err) {
-    toast('Gagal menyimpan: ' + err.message, 'error');
-  }
+    await saveToFirestore('sibeng_settings', 'main', DB.settings);
+    updateHeader(); toast('Pengaturan disimpan ke cloud!', 'success');
+  } catch (err) { toast('Gagal menyimpan: ' + err.message, 'error'); }
 }
-
 function updateHeader() {
   document.getElementById('headerTahun').textContent = 'T.A. ' + (DB.settings.tahun || '-');
   document.getElementById('headerDate').textContent = new Date().toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
 }
-
 function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 
 // ==================== INIT ====================
@@ -2123,29 +1795,17 @@ async function initApp() {
   try {
     updateSyncStatus('Menghubungkan...');
     setupRealtimeListeners();
-    
-    // Tunggu data pertama kali load
     await new Promise(resolve => {
-      const unsub = db.collection('items').onSnapshot(() => {
-        unsub();
-        resolve();
-      });
-      // Timeout 10 detik
+      const unsub = db.collection('sibeng_items').onSnapshot(() => { unsub(); resolve(); });
       setTimeout(resolve, 10000);
     });
-    
-    isCloudReady = true;
     document.getElementById('loadingOverlay').style.display = 'none';
     updateHeader();
     showTab('dashboard');
-    
-    // Cek apakah ada data di localStorage untuk migrasi
     const localData = localStorage.getItem('sibeng_db');
     if (localData && DB.items.length === 0) {
       setTimeout(() => {
-        if (confirm('📦 Ditemukan data lama di browser ini.\n\nMigrasikan ke cloud sekarang?')) {
-          migrateFromLocalStorage();
-        }
+        if (confirm('📦 Ditemukan data lama di browser ini.\n\nMigrasikan ke cloud sekarang?')) migrateFromLocalStorage();
       }, 1000);
     }
   } catch (err) {
@@ -2158,7 +1818,6 @@ async function initApp() {
     `;
   }
 }
-
 initApp();
 </script>
 </body>
