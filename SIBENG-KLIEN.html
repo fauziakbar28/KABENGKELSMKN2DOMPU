@@ -365,9 +365,9 @@ function rp(n) { return 'Rp ' + (Number(n)||0).toLocaleString('id-ID'); }
 function updateSyncStatus(s) { const el = document.getElementById('syncStatus'); if (el) el.textContent = s; }
 
 function getJumlahDipinjam(itemId) {
-  return loans.filter(l => l.itemId === itemId && l.approvalStatus === 'approved' && l.status !== 'Dikembalikan').reduce((s,l) => s + (l.jumlah||0), 0);
+  return loans.filter(l => l.itemId === itemId && (l.status === 'Dipinjam' || l.status === 'Terlambat')).reduce((s,l) => s + (l.jumlah||0), 0);
 }
-function getTersedia(it) {
+ function getTersedia(it) {
   return it.jumlah - (it.jumlahRusak||0) - getJumlahDipinjam(it.id);
 }
 
