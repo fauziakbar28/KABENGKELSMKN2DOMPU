@@ -1124,8 +1124,9 @@ function showDetailItem(id) {
 }
 function quickPergerakan(itemId) { openPergerakanModal(); document.getElementById('movItem').value = itemId; }
 function quickPinjam(itemId) { openPeminjamanModal(); document.getElementById('pinjamItem').value = itemId; }
-function getJumlahDipinjam(itemId) { return DB.loans.filter(l => l.itemId === itemId && l.status !== 'Dikembalikan').reduce((s,l) => s + (l.jumlah||0), 0); }
-
+function getJumlahDipinjam(itemId) { 
+  return DB.loans.filter(l => l.itemId === itemId && l.approvalStatus === 'approved' && l.status !== 'Dikembalikan').reduce((s,l) => s + (l.jumlah||0), 0); 
+}
 function renderInventaris() {
   const fKat = document.getElementById('filterKategori'); const fLok = document.getElementById('filterLokasi');
   const curKat = fKat.value, curLok = fLok.value;
@@ -1419,173 +1420,63 @@ async function savePeminjaman() {
 async function approveReturn(loanId, approve) {
   const l = DB.loans.find(x => x.id === loanId);
   if (!l) return;
-  
-  // 🛡️ PROTEKSI: Cek apakah sudah di-approve sebelumnya
-  if (l.returnApprovalStatus === 'approved') {
-    toast('⚠️ Pengembalian ini sudah disetujui sebelumnya!', 'warning');
-    return;
-  }
-  if (l.returnApprovalStatus === 'rejected') {
-    toast('⚠️ Pengembalian ini sudah ditolak sebelumnya!', 'warning');
-    return;
-  }
-  
+  if (l.returnApprovalStatus === 'approved') { toast('⚠️ Pengembalian ini sudah disetujui sebelumnya!', 'warning'); return; }
+  if (l.returnApprovalStatus === 'rejected') { toast('⚠️ Pengembalian ini sudah ditolak sebelumnya!', 'warning'); return; }
   const it = DB.items.find(x => x.id === l.itemId);
-  
   if (!approve) {
     const reason = prompt('Alasan menolak pengembalian (opsional):', '');
     if (reason === null) return;
     try {
-      await db.collection('sibeng_loans').doc(loanId).update({
-        returnApprovalStatus: 'rejected',
-        status: 'Dipinjam',
-        returnRejectionReason: reason || 'Pengembalian ditolak oleh Kepala Bengkel'
-      });
+      await db.collection('sibeng_loans').doc(loanId).update({ returnApprovalStatus: 'rejected', status: 'Dipinjam', returnRejectionReason: reason || 'Pengembalian ditolak oleh Kepala Bengkel' });
       toast('⚠️ Pengembalian ditolak. Alat kembali berstatus Dipinjam.', 'warning');
     } catch (err) { toast('Gagal: ' + err.message, 'error'); }
   } else {
     const kondisi = l.kondisiKembali || 'Baik';
-    if (!confirm(`Terima pengembalian "${it?.nama || 'barang'}" dari ${l.peminjam}?\n\nKondisi dilaporkan: ${kondisi}\nStok akan dikembalikan +${l.jumlah} ${it?.satuan || ''}.`)) return;
+    if (!confirm(`Terima pengembalian "${it?.nama || 'barang'}" dari ${l.peminjam}?\n\nKondisi dilaporkan: ${kondisi}\nStok tersedia otomatis bertambah +${l.jumlah} ${it?.satuan || ''}.`)) return;
     try {
-      // 1. Update status peminjaman
-      await db.collection('sibeng_loans').doc(loanId).update({
-        returnApprovalStatus: 'approved',
-        status: 'Dikembalikan',
-        tglKembaliAktual: new Date().toISOString().slice(0,10),
-        returnApprovedAt: new Date().toISOString()
-      });
-      
-      // 2. Kembalikan stok barang
-      if (it) {
-        const updateItem = { jumlah: it.jumlah + l.jumlah };
-        if (kondisi === 'Rusak Ringan') {
-          updateItem.jumlahRusak = (it.jumlahRusak || 0) + l.jumlah;
-          if (it.kondisi === 'Baik') updateItem.kondisi = 'Rusak Ringan';
-        } else if (kondisi === 'Rusak Berat') {
-          updateItem.jumlahRusak = (it.jumlahRusak || 0) + l.jumlah;
-          updateItem.kondisi = 'Rusak Berat';
-        }
+      // HANYA ubah status loan. JANGAN sentuh it.jumlah!
+      await db.collection('sibeng_loans').doc(loanId).update({ returnApprovalStatus: 'approved', status: 'Dikembalikan', tglKembaliAktual: new Date().toISOString().slice(0,10), returnApprovedAt: new Date().toISOString() });
+      // Jika rusak, catat jumlahRusak (ini memang mengubah stok rusak, bukan jumlah)
+      if (it && kondisi !== 'Baik') {
+        const updateItem = { jumlahRusak: (it.jumlahRusak || 0) + l.jumlah };
+        if (kondisi === 'Rusak Berat') updateItem.kondisi = 'Rusak Berat';
+        else if (it.kondisi === 'Baik') updateItem.kondisi = 'Rusak Ringan';
         await db.collection('sibeng_items').doc(it.id).update(updateItem);
       }
-      
-      // 3. Catat pergerakan masuk
-      await db.collection('sibeng_movements').add({
-        itemId: l.itemId,
-        jenis: 'masuk',
-        jumlah: l.jumlah,
-        tanggal: new Date().toISOString().slice(0,10),
-        oleh: l.peminjam,
-        keterangan: `Pengembalian disetujui: ${l.peminjam} (Kondisi: ${kondisi})`,
-        createdAt: new Date().toISOString()
-      });
-      
+      await db.collection('sibeng_movements').add({ itemId: l.itemId, jenis: 'masuk', jumlah: l.jumlah, tanggal: new Date().toISOString().slice(0,10), oleh: l.peminjam, keterangan: `Pengembalian disetujui: ${l.peminjam} (Kondisi: ${kondisi})`, createdAt: new Date().toISOString() });
       toast('✅ Pengembalian diterima! Stok +' + l.jumlah + ' ' + (it?.satuan || ''), 'success');
     } catch (err) { toast('Gagal: ' + err.message, 'error'); }
   }
 }
 async function kembalikanPinjam(id) {
-  const l = DB.loans.find(x => x.id === id);
-  if (!l) return;
+  const l = DB.loans.find(x => x.id === id); if (!l) return;
   const it = DB.items.find(x => x.id === l.itemId);
-  
-  if (!confirm(`Konfirmasi pengembalian dari ${l.peminjam}?\n\nStok akan dikembalikan: +${l.jumlah} ${it?.satuan || ''}`)) return;
-  
+  if (!confirm(`Konfirmasi pengembalian dari ${l.peminjam}?\n\nStok tersedia akan bertambah +${l.jumlah} ${it?.satuan || ''}`)) return;
   try {
-    // 1. Update status peminjaman
-    await saveToFirestore('sibeng_loans', id, {
-      status: 'Dikembalikan',
-      tglKembaliAktual: new Date().toISOString().slice(0,10),
-      returnApprovalStatus: 'approved',
-      returnApprovedAt: new Date().toISOString()
-    });
-    
-    // 2. ✅ KEMBALIKAN STOK BARANG (ini yang sebelumnya hilang!)
-    if (it) {
-      await saveToFirestore('sibeng_items', it.id, {
-        jumlah: it.jumlah + l.jumlah
-      });
-    }
-    
-    // 3. Catat pergerakan masuk
-    await saveToFirestore('sibeng_movements', null, {
-      itemId: l.itemId,
-      jenis: 'masuk',
-      jumlah: l.jumlah,
-      tanggal: new Date().toISOString().slice(0,10),
-      oleh: l.peminjam,
-      keterangan: `Pengembalian dari ${l.peminjam} (via SIBENG Induk)`,
-      createdAt: new Date().toISOString()
-    });
-    
+    await saveToFirestore('sibeng_loans', id, { status: 'Dikembalikan', returnApprovalStatus: 'approved', tglKembaliAktual: new Date().toISOString().slice(0,10) });
+    await saveToFirestore('sibeng_movements', null, { itemId: l.itemId, jenis: 'masuk', jumlah: l.jumlah, tanggal: new Date().toISOString().slice(0,10), oleh: l.peminjam, keterangan: `Pengembalian dari ${l.peminjam} (via SIBENG Induk)`, createdAt: new Date().toISOString() });
     toast('✅ Alat dikembalikan! Stok bertambah +' + l.jumlah + ' ' + (it?.satuan || ''), 'success');
-  } catch (err) {
-    toast('Gagal: ' + err.message, 'error');
-  }
+  } catch (err) { toast('Gagal: ' + err.message, 'error'); }
 }
 async function approveLoan(loanId, approve) {
   const l = DB.loans.find(x => x.id === loanId);
   if (!l) return;
-  
-  // 🛡️ PROTEKSI: Cek apakah sudah di-approve/reject sebelumnya
-  if (l.approvalStatus === 'approved') {
-    toast('⚠️ Peminjaman ini sudah disetujui sebelumnya!', 'warning');
-    return;
-  }
-  if (l.approvalStatus === 'rejected') {
-    toast('⚠️ Peminjaman ini sudah ditolak sebelumnya!', 'warning');
-    return;
-  }
-  
+  if (l.approvalStatus === 'approved') { toast('⚠️ Peminjaman ini sudah disetujui sebelumnya!', 'warning'); return; }
+  if (l.approvalStatus === 'rejected') { toast('⚠️ Peminjaman ini sudah ditolak sebelumnya!', 'warning'); return; }
   const it = DB.items.find(x => x.id === l.itemId);
-  
   if (!approve) {
-    // TOLAK PEMINJAMAN
     if (!confirm(`Tolak peminjaman "${it?.nama || 'barang'}" oleh ${l.peminjam}?`)) return;
     try {
-      await db.collection('sibeng_loans').doc(loanId).update({
-        approvalStatus: 'rejected',
-        status: 'Ditolak',
-        rejectionReason: 'Ditolak oleh Kepala Bengkel',
-        approvedAt: new Date().toISOString()
-      });
+      await db.collection('sibeng_loans').doc(loanId).update({ approvalStatus: 'rejected', status: 'Ditolak', rejectionReason: 'Ditolak oleh Kepala Bengkel', approvedAt: new Date().toISOString() });
       toast('❌ Peminjaman ditolak', 'warning');
     } catch (err) { toast('Gagal: ' + err.message, 'error'); }
   } else {
-    // SETUJUI PEMINJAMAN
-    if (!confirm(`Setujui peminjaman "${it?.nama || 'barang'}" oleh ${l.peminjam}?\n\nStok akan otomatis berkurang ${l.jumlah} ${it?.satuan || ''}.`)) return;
+    if (!confirm(`Setujui peminjaman "${it?.nama || 'barang'}" oleh ${l.peminjam}?\n\nStok tersedia otomatis berkurang ${l.jumlah} ${it?.satuan || ''}.`)) return;
     try {
-      // 🛡️ VALIDASI: Cek stok cukup atau tidak
-      if (it.jumlah < l.jumlah) {
-        toast(`❌ Stok tidak mencukupi! Tersedia: ${it.jumlah} ${it.satuan}`, 'error');
-        return;
-      }
-      
-      // 1. Update status peminjaman
-      await db.collection('sibeng_loans').doc(loanId).update({
-        approvalStatus: 'approved',
-        status: 'Dipinjam',
-        approvedAt: new Date().toISOString()
-      });
-      
-      // 2. ✅ KURANGI STOK BARANG (HANYA DI SINI!)
-      if (it) {
-        await db.collection('sibeng_items').doc(it.id).update({
-          jumlah: it.jumlah - l.jumlah
-        });
-      }
-      
-      // 3. Catat pergerakan keluar
-      await db.collection('sibeng_movements').add({
-        itemId: l.itemId,
-        jenis: 'keluar',
-        jumlah: l.jumlah,
-        tanggal: l.tglPinjam,
-        oleh: l.peminjam,
-        keterangan: `Peminjaman disetujui: ${l.peminjam} (${l.jenisPeminjam||'-'})`,
-        createdAt: new Date().toISOString()
-      });
-      
-      toast('✅ Peminjaman disetujui! Stok berkurang ' + l.jumlah + ' ' + (it?.satuan || ''), 'success');
+      // HANYA ubah status loan. JANGAN sentuh it.jumlah!
+      await db.collection('sibeng_loans').doc(loanId).update({ approvalStatus: 'approved', status: 'Dipinjam', approvedAt: new Date().toISOString() });
+      await db.collection('sibeng_movements').add({ itemId: l.itemId, jenis: 'keluar', jumlah: l.jumlah, tanggal: l.tglPinjam, oleh: l.peminjam, keterangan: `Peminjaman disetujui: ${l.peminjam} (${l.jenisPeminjam||'-'})`, createdAt: new Date().toISOString() });
+      toast('✅ Peminjaman disetujui! Stok tersedia berkurang ' + l.jumlah + ' ' + (it?.satuan || ''), 'success');
     } catch (err) { toast('Gagal: ' + err.message, 'error'); }
   }
 }
