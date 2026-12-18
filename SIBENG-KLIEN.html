@@ -395,27 +395,27 @@ function setupListeners() {
     items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     if (currentTab === 'pinjam') renderAlatPinjam();
     updateStats();
-  });
+    updateSyncStatus('Sinkron');  // ✅ Tambahkan
+  }, err => { console.error('Items error:', err); updateSyncStatus('Offline'); });  // ✅ Tambahkan error handler
 
   db.collection('sibeng_loans').onSnapshot(snapshot => {
     loans = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     if (currentTab === 'kembali') cariPengembalian();
     if (currentTab === 'saya') cariStatusSaya();
     updateStats();
-  });
+  }, err => { console.error('Loans error:', err); updateSyncStatus('Offline'); });
 
   db.collection('sibeng_item_proposals').onSnapshot(snapshot => {
     proposals = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     if (currentTab === 'usul') cariUsulanSaya();
     if (currentTab === 'saya') cariStatusSaya();
-  });
+  }, err => { console.error('Proposals error:', err); });
 
   db.collection('sibeng_kategori').onSnapshot(snapshot => {
     categories = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     if (currentTab === 'usul') renderKategoriDropdown();
-  });
+  }, err => { console.error('Kategori error:', err); });
 }
-
 function updateStats() {
   const tersedia = items.filter(it => getTersedia(it) > 0).length;
   const pending = loans.filter(l => l.approvalStatus === 'pending').length;
@@ -732,10 +732,11 @@ async function initApp() {
     updateSyncStatus('Menghubungkan...');
     setupListeners();
     await new Promise(resolve => {
-      const unsub = db.collection('sibeng_items').onSnapshot(() => { unsub(); resolve(); });
+      const unsub = db.collection('sibeng_items').onSnapshot(() => { unsub(); resolve(); }, err => { unsub(); console.error('Rules error:', err); resolve(); });
       setTimeout(resolve, 10000);
     });
     document.getElementById('loadingOverlay').style.display = 'none';
+    updateSyncStatus('Sinkron');  // ✅ INI YANG DITAMBAHKAN
     document.getElementById('headerDate').textContent = new Date().toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
     showTab('pinjam');
   } catch (err) {
