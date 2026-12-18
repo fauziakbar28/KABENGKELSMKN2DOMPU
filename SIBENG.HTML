@@ -1445,13 +1445,43 @@ async function approveReturn(loanId, approve) {
   }
 }
 async function kembalikanPinjam(id) {
-  const l = DB.loans.find(x => x.id === id); if (!l) return;
-  if (!confirm(`Konfirmasi pengembalian dari ${l.peminjam}?`)) return;
+  const l = DB.loans.find(x => x.id === id); 
+  if (!l) return;
+  const it = DB.items.find(x => x.id === l.itemId);
+  
+  if (!confirm(`Konfirmasi pengembalian dari ${l.peminjam}?\n\nStok akan dikembalikan: +${l.jumlah} ${it?.satuan || ''}`)) return;
+  
   try {
-    await saveToFirestore('sibeng_loans', id, { status: 'Dikembalikan', tglKembaliAktual: new Date().toISOString().slice(0,10) });
-    await saveToFirestore('sibeng_movements', null, { itemId: l.itemId, jenis: 'masuk', jumlah: l.jumlah, tanggal: new Date().toISOString().slice(0,10), oleh: l.peminjam, keterangan: `Pengembalian dari ${l.peminjam}`, createdAt: new Date().toISOString() });
-    toast('Alat dikembalikan!', 'success');
-  } catch (err) { toast('Gagal: ' + err.message, 'error'); }
+    // 1. Update status peminjaman
+    await saveToFirestore('sibeng_loans', id, { 
+      status: 'Dikembalikan', 
+      tglKembaliAktual: new Date().toISOString().slice(0,10),
+      returnApprovalStatus: 'approved',
+      returnApprovedAt: new Date().toISOString()
+    });
+    
+    // 2. ✅ KEMBALIKAN STOK BARANG (ini yang sebelumnya hilang!)
+    if (it) {
+      await saveToFirestore('sibeng_items', it.id, { 
+        jumlah: it.jumlah + l.jumlah 
+      });
+    }
+    
+    // 3. Catat pergerakan masuk
+    await saveToFirestore('sibeng_movements', null, { 
+      itemId: l.itemId, 
+      jenis: 'masuk', 
+      jumlah: l.jumlah, 
+      tanggal: new Date().toISOString().slice(0,10), 
+      oleh: l.peminjam, 
+      keterangan: `Pengembalian dari ${l.peminjam} (via SIBENG Induk)`, 
+      createdAt: new Date().toISOString() 
+    });
+    
+    toast('✅ Alat dikembalikan! Stok bertambah +' + l.jumlah + ' ' + (it?.satuan || ''), 'success');
+  } catch (err) { 
+    toast('Gagal: ' + err.message, 'error'); 
+  }
 }
 // 🆕 FUNGSI APPROVAL PEMINJAMAN DARI SIBENG-KLIEN
 async function approveLoan(loanId, approve) {
